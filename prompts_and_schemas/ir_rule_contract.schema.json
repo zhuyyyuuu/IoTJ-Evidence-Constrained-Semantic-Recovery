@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "IR rule contract",
+  "description": "Source-supported rule contract for one implementation branch, preserving premises, conditions, security checks, effects, provenance, and lemma intents.",
+  "type": "object",
+  "required": ["rule_id", "scope", "L", "K", "A", "R", "Pi", "lemma_intents"],
+  "additionalProperties": true,
+  "properties": {
+    "rule_id": {"type": "string", "minLength": 1},
+    "scope": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string"},
+    "description": {"type": "string"},
+    "source_evidence": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/evidence"}
+    },
+    "L": {
+      "description": "Premises and fact signatures consumed or read by the rule.",
+      "type": "array",
+      "items": {"$ref": "#/definitions/fact"}
+    },
+    "K": {
+      "description": "Branch conditions that select this rule.",
+      "type": "array",
+      "items": {"$ref": "#/definitions/condition"}
+    },
+    "A": {
+      "description": "Security checks and action events emitted before or with the operation.",
+      "type": "array",
+      "items": {"$ref": "#/definitions/action"}
+    },
+    "R": {
+      "description": "Resulting state facts and state or resource effects.",
+      "type": "array",
+      "items": {"$ref": "#/definitions/effect"}
+    },
+    "Pi": {
+      "description": "Provenance carried from the semantic record into the rule contract.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "lemma_intents": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/lemma_intent"}
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  },
+  "definitions": {
+    "evidence": {
+      "type": "object",
+      "required": ["file", "function", "line_start", "line_end"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "function": {"type": "string"},
+        "symbol": {"type": "string"},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "snippet": {"type": "string"},
+        "evidence_strength": {"type": "string", "enum": ["implementation", "header_only", "test", "documentation", "inferred"]}
+      },
+      "additionalProperties": true
+    },
+    "fact": {
+      "type": "object",
+      "required": ["name", "lifecycle"],
+      "properties": {
+        "name": {"type": "string"},
+        "terms": {"type": "array", "items": {"type": "string"}},
+        "lifecycle": {"type": "string", "enum": ["linear", "persistent"]},
+        "role": {"type": "string", "enum": ["input", "state", "message", "fresh", "builtin"]}
+      },
+      "additionalProperties": true
+    },
+    "condition": {
+      "type": "object",
+      "required": ["id", "expression", "kind"],
+      "properties": {
+        "id": {"type": "string"},
+        "expression": {"type": "string"},
+        "kind": {"type": "string", "enum": ["ordinary_guard", "security_check", "ordering", "assumption"]},
+        "security_kind": {"type": ["string", "null"], "enum": ["authn", "authz", "ownership", "integrity", "policy", null]},
+        "source_evidence": {"type": "array", "items": {"$ref": "#/definitions/evidence"}}
+      },
+      "additionalProperties": true
+    },
+    "action": {
+      "type": "object",
+      "required": ["id", "fact"],
+      "properties": {
+        "id": {"type": "string"},
+        "fact": {"type": "string"},
+        "security_check": {"type": ["string", "null"]},
+        "ordering": {"type": "string"},
+        "source_evidence": {"type": "array", "items": {"$ref": "#/definitions/evidence"}}
+      },
+      "additionalProperties": true
+    },
+    "effect": {
+      "type": "object",
+      "required": ["id", "fact", "operation"],
+      "properties": {
+        "id": {"type": "string"},
+        "fact": {"type": "string"},
+        "operation": {"type": "string", "enum": ["consume", "produce", "update", "delete", "emit", "resource"]},
+        "meaning": {"type": "string"},
+        "source_evidence": {"type": "array", "items": {"$ref": "#/definitions/evidence"}}
+      },
+      "additionalProperties": true
+    },
+    "lemma_intent": {
+      "type": "object",
+      "required": ["id", "kind", "intent"],
+      "properties": {
+        "id": {"type": "string"},
+        "kind": {"type": "string", "enum": ["authorization", "ordering", "integrity", "state_bound", "reachability", "refinement"]},
+        "intent": {"type": "string"},
+        "actions": {"type": "array", "items": {"type": "string"}},
+        "quantification": {"type": "string", "enum": ["all-traces", "exists-trace"]},
+        "assumptions": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  }
+}

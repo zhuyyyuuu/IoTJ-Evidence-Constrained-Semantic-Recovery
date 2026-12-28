@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the associated manuscript."
+type: software
+title: "From Code to Formal Security Analysis: Evidence-Constrained LLM-Assisted Semantic Recovery for IoT Protocol Implementations"
+authors:
+  - family-names: Zhu
+    given-names: Yu
+  - family-names: Lu
+    given-names: Siqi
+  - family-names: Cai
+    given-names: Liujia
+  - family-names: Zhao
+    given-names: Runze
+  - family-names: Wang
+    given-names: Yongjuan
+year: 2026
+journal: "IEEE Internet of Things Journal"
+notes: "Major revision, manuscript IoT-77543-2026"
+license: MIT

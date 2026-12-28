@@ -1,0 +1,228 @@
+/*
+ * Tamarin Model: comqtt — Full Protocol Model
+ *
+ * comqtt: Go MQTT v5 broker. No built-in ACL (all-or-nothing auth).
+ * 
+ * Confirmed vulnerabilities:
+ * - Session Takeover:        ✅D — same cid takeover, no ACL re-check
+ * - Will ACL bypass:         ✅D — will fires without ACL
+ * - Takeover ACL mismatch:   ✅D — subs transferred without AclCheck for new_cid
+ * - Topic Alias ACL bypass:  ✅S — ACL checked BEFORE alias resolution (wrong order)
+ * - Retained msg no ACL:     ✅D — retained messages served without ACL
+ *
+ * Expected results:
+ *   will_needs_acl              → FALSIFIED
+ *   takeover_transfer_needs_acl → FALSIFIED  
+ *   alias_register_needs_acl    → FALSIFIED
+ *   retained_needs_acl          → FALSIFIED
+ */
+
+theory comqtt_no_acl_R1_1
+begin
+
+// ============================================================
+// FACTS
+// ============================================================
+// !AuthOK(cid)                     — authenticated
+// Connected(cid)                   — active connection
+// WillMsg(cid, topic, payload)     — will stored
+// SubState(cid, topic)             — active subscription
+// AliasState(cid, alias, topic)    — topic alias mapping
+// RetainedMsg(topic, payload)      — retained message
+
+// ============================================================
+// 1. CONNECTION
+// ============================================================
+
+rule Connect_Auth:
+    [ Fr(~cid), Fr(~s) ]
+  --[ Connect(~cid), Auth(~cid) ]->
+    [ Connected(~cid), !AuthOK(~cid), !SessionInst(~cid, ~s) ]
+
+rule Connect_AuthWill:
+    [ Fr(~cid), Fr(~topic), Fr(~payload), Fr(~s), Fr(~x_reg) ]
+  --[ Connect(~cid), Auth(~cid),
+      WillStore(~cid, ~s, ~x_reg, ~topic, ~payload, 'e0') ]->
+    [ Connected(~cid), !AuthOK(~cid), !SessionInst(~cid, ~s),
+      WillMsg(~cid, ~s, ~x_reg, ~topic, ~payload, 'e0') ]
+
+// ============================================================
+// 2. PUBLISH / SUBSCRIBE (NORMAL — with AclCheck as reference)
+// ============================================================
+
+rule Publish_Normal:
+    [ Connected(cid), Fr(~topic), Fr(~payload) ]
+  --[ AclCheck(cid, ~topic, 'pub'), PublishMsg(cid, ~topic, ~payload) ]->
+    [ Connected(cid) ]
+
+rule Subscribe_Normal:
+    [ Connected(cid), Fr(~topic) ]
+  --[ AclCheck(cid, ~topic, 'sub'), SubCreated(cid, ~topic) ]->
+    [ Connected(cid), SubState(cid, ~topic) ]
+
+// ============================================================
+// 3. WILL (BUG: WillPublish WITHOUT AclCheck)
+// ============================================================
+
+rule Disconnect_Clean:
+    [ Connected(cid) ]
+  --[ Disco(cid) ]->
+    []
+
+// VULN: Will fires without ACL check
+rule Disconnect_WillFire:
+    [ Connected(cid), WillMsg(cid, s, x_reg, topic, payload, e), Fr(~x_pub) ]
+  --[ Disco(cid), WillPublish(cid, s, ~x_pub, topic, payload, 'e0') ]->
+    []
+
+// ============================================================
+// 4. SESSION TAKEOVER (BUG: subs transferred WITHOUT AclCheck)
+// ============================================================
+
+rule Takeover_ReAuth:
+    [ Connected(old_cid), SubState(old_cid, topic),
+      Fr(~new_cid) ]
+  --[ Takeover(old_cid, ~new_cid), TakeoverAuth(~new_cid) ]->
+    [ Connected(~new_cid), !AuthOK(~new_cid) ]
+
+// VULN: SubTransfer without AclCheck for new_cid — no ACL at all
+rule Takeover_SubTransfer:
+    [ Connected(new_cid), SubState(old_cid, topic),
+      !AuthOK(new_cid) ]
+  --[ SubCreated(new_cid, topic), SubTransfer(old_cid, new_cid, topic) ]->
+    [ Connected(new_cid), SubState(new_cid, topic) ]
+
+// ============================================================
+// 5. TOPIC ALIAS (BUG: alias registered WITHOUT AclCheck)
+// ============================================================
+
+// VULN: Alias registered without ACL check. ACL (if exists) happens AFTER alias resolution.
+rule Alias_Register:
+    [ Connected(cid), !SessionInst(cid, s), Fr(~alias), Fr(~topic), Fr(~x) ]
+  --[ AliasRegister(cid, s, ~x, ~alias, ~topic, 'e0') ]->
+    [ Connected(cid), AliasState(cid, ~alias, ~topic) ]
+
+// Publish via alias: uses pre-registered alias. No ACL at any point.
+rule Alias_Publish:
+    [ Connected(cid), AliasState(cid, alias, topic), Fr(~payload) ]
+  --[ AliasPublish(cid, alias, topic, ~payload) ]->
+    [ Connected(cid) ]
+
+// ============================================================
+// 6. RETAINED MESSAGES (BUG: served WITHOUT AclCheck)
+// ============================================================
+
+// VULN: Retained message stored and served without ACL
+rule Retain_Store:
+    [ Connected(cid), Fr(~topic), Fr(~payload) ]
+  --[ RetainStore(cid, ~topic, ~payload) ]->
+    [ Connected(cid), RetainedMsg(~topic, ~payload) ]
+
+rule Retain_Serve:
+    [ Connected(cid), RetainedMsg(topic, payload) ]
+  --[ RetainDeliver(cid, topic, payload) ]->
+    [ Connected(cid) ]
+
+// ============================================================
+// 7. ADVERSARY
+// ============================================================
+
+rule Adv_Connect:
+    [ Fr(~cid), Fr(~s) ]
+  --[ AdvConnect(~cid) ]->
+    [ Connected(~cid), !AuthOK(~cid), !SessionInst(~cid, ~s) ]
+
+// Policy-side authorization decision (not called by the implementation's
+// Will or alias paths). It makes the R1.1 requirement explicit and provides
+// the Authorized action used by the properties.
+rule Policy_Authorize:
+    [ Fr(~cid), Fr(~s), Fr(~x), Fr(~t) ]
+  --[ Authorized(~cid, ~s, ~x, ~t, 'e0') ]->
+    [ ]
+
+// ============================================================
+// 8. SECURITY LEMMAS
+// ============================================================
+
+// L1: WillPublish must co-occur with AclCheck.
+//     FALSIFIED: Disconnect_WillFire no AclCheck.
+lemma will_needs_acl:
+  "All cid s x t p e #i.
+    WillPublish(cid, s, x, t, p, e) @ #i
+    ==>
+    AclCheck(cid, t, 'pub') @ #i
+  "
+
+lemma will_publish_authorized:
+  "All cid s x t p e #i.
+    WillPublish(cid, s, x, t, p, e) @ #i
+    ==>
+    (Ex #j. Authorized(cid, s, x, t, e) @ #j & #j < #i)
+  "
+
+// L2: Takeover SubTransfer must co-occur with AclCheck(new_cid).
+//     FALSIFIED: Takeover_SubTransfer emits SubTransfer without AclCheck.
+lemma takeover_transfer_needs_acl:
+  "All old_cid new_cid topic #i.
+    SubTransfer(old_cid, new_cid, topic) @ #i
+    ==>
+    AclCheck(new_cid, topic, 'sub') @ #i
+  "
+
+// L3: Alias registration must co-occur with AclCheck.
+//     FALSIFIED: Alias_Register no AclCheck.
+lemma alias_register_needs_acl:
+  "All cid s x alias t e #i.
+    AliasRegister(cid, s, x, alias, t, e) @ #i
+    ==>
+    AclCheck(cid, t, 'pub') @ #i
+  "
+
+lemma alias_register_authorized:
+  "All cid s x alias t e #i.
+    AliasRegister(cid, s, x, alias, t, e) @ #i
+    ==>
+    (Ex #j. Authorized(cid, s, x, t, e) @ #j & #j < #i)
+  "
+
+// L4: Retained message delivery must co-occur with AclCheck.
+//     FALSIFIED: Retain_Serve no AclCheck.
+lemma retained_deliver_needs_acl:
+  "All cid topic payload #i.
+    RetainDeliver(cid, topic, payload) @ #i
+    ==>
+    AclCheck(cid, topic, 'sub') @ #i
+  "
+
+// ============================================================
+// 9. SANITY
+// ============================================================
+
+lemma exists_normal_trace:
+  exists-trace
+  "Ex cid topic payload #i #j #k.
+    Auth(cid) @ #i
+    & AclCheck(cid, topic, 'pub') @ #j
+    & PublishMsg(cid, topic, payload) @ #j
+    & Disco(cid) @ #k
+    & #i < #j & #j < #k
+  "
+
+lemma exists_will_trace:
+  exists-trace
+  "Ex cid s xr x t p #i #j.
+    WillStore(cid, s, xr, t, p, 'e0') @ #i
+    & Disco(cid) @ #j
+    & WillPublish(cid, s, x, t, p, 'e0') @ #j
+    & #i < #j
+  "
+
+lemma exists_alias_trace:
+  exists-trace
+  "Ex cid s x alias topic payload #i #j.
+    AliasRegister(cid, s, x, alias, topic, 'e0') @ #i
+    & AliasPublish(cid, alias, topic, payload) @ #j
+    & #i < #j
+  "
+
+end

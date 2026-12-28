@@ -1,0 +1,94 @@
+/*
+ * F5 — gmqtt session-expiry bypass (protocol-level working model)
+ *
+ * Source behavior:
+ *  - CONNECT clamps the requested session expiry to the configured maximum
+ *    (gmqtt server/client.go: opts.SessionExpiry = min(request, config)).
+ *  - DISCONNECT updates the session expiry with SetSessionExpiry(sess,
+ *    disExpiry) without rechecking that maximum.
+ *
+ * Protocol-level context: a client establishes a session with an allowed
+ * expiry, disconnects while updating the expiry to an over-limit value, and
+ * reconnects with the same session (session-present). The security property
+ * requires that no session ever receives an over-limit expiry.
+ */
+
+theory gmqtt_session_expiry_protocol_R1
+begin
+
+// h1 = allowed initial value (the PoC uses 3600s)
+// h2 = configured maximum (2h)
+// h24 = over-limit DISCONNECT update (the PoC/source use 86400s)
+
+rule Connect_Allowed:
+    [ Fr(~cid), Fr(~s) ]
+  --[ ConnectRequest(~cid, 'h1'),
+      SessionExpirySet(~cid, ~s, 'h1') ]->
+    [ Connected(~cid, ~s), Session(~s, 'h1') ]
+
+// CONNECT-side bound: an over-limit request is clamped to h2.
+rule Connect_Clamped:
+    [ Fr(~cid), Fr(~s) ]
+  --[ ConnectRequest(~cid, 'h24'),
+      SessionExpiryClamped(~cid, 'h2'),
+      SessionExpirySet(~cid, ~s, 'h2') ]->
+    [ Connected(~cid, ~s), Session(~s, 'h2') ]
+
+// CONNECT-side explicit rejection of over-limit requests.
+rule Connect_OverLimit_Rejected:
+    [ Fr(~cid) ]
+  --[ ConnectRequest(~cid, 'h24'), Rejected('over_limit') ]->
+    [ ]
+
+// DISCONNECT-side update: SetSessionExpiry has no maximum check.
+rule Disconnect_UpdateExpiry:
+    [ Connected(cid, s), Session(s, 'h1') ]
+  --[ Disconnect(cid),
+      SessionExpiryRequest(cid, 'h24'),
+      SessionExpirySet(cid, s, 'h24') ]->
+    [ Session(s, 'h24') ]
+
+rule Subscribe_Normal:
+    [ Connected(cid, s), Fr(~topic) ]
+  --[ Subscribe(cid, ~topic), AclCheck(cid, ~topic, 'sub') ]->
+    [ Connected(cid, s) ]
+
+rule Publish_Normal:
+    [ Connected(cid, s), Fr(~topic), Fr(~payload) ]
+  --[ Publish(cid, ~topic, ~payload), AclCheck(cid, ~topic, 'pub') ]->
+    [ Connected(cid, s) ]
+
+rule Ping:
+    [ Connected(cid, s) ]
+  --[ Ping(cid) ]->
+    [ Connected(cid, s) ]
+
+rule CleanDisconnect:
+    [ Connected(cid, s), Session(s, exp) ]
+  --[ CleanDisconnect(cid) ]->
+    [ Session(s, exp) ]
+
+// The over-limit session survives the disconnect and is presented on reconnect.
+rule Reconnect_SessionPresent:
+    [ Session(s, 'h24') ]
+  --[ Reconnect(s, 'session_present') ]->
+    [ Session(s, 'h24') ]
+
+lemma expiry_bounded:
+  "All cid s #i. SessionExpirySet(cid, s, 'h24') @ #i ==> F"
+
+lemma exists_over_limit_session_present:
+  exists-trace
+  "Ex cid s #i #j #k.
+    SessionExpirySet(cid, s, 'h1') @ #i
+    & SessionExpirySet(cid, s, 'h24') @ #j
+    & Reconnect(s, 'session_present') @ #k
+    & #i < #j & #j < #k"
+
+lemma exists_connect_clamped:
+  exists-trace
+  "Ex cid s #i.
+    SessionExpiryClamped(cid, 'h2') @ #i
+    & SessionExpirySet(cid, s, 'h2') @ #i"
+
+end

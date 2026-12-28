@@ -1,0 +1,79 @@
+/*
+ * F6 — moquette second-CONNECT Will injection (protocol-level working model)
+ *
+ * Observed behavior (M05 differential test): moquette is the only broker that
+ * delivers WILL_2, the Will carried by the second CONNECT, before closing the
+ * connection. Source area: SessionRegistry.reopenExistingSession and
+ * MQTTConnection.processConnect.
+ *
+ * Protocol-level context: a subscriber is subscribed to the Will topic; a
+ * client initial registers W1, then sends a second CONNECT with W2. The
+ * vulnerable implementation turns W2 into a network Will message; the
+ * subscriber receives it. The security property forbids delivery of a Will
+ * that originated from a second CONNECT.
+ */
+
+theory moquette_second_connect_protocol_R1
+begin
+
+rule Subscriber_Subscribe:
+    [ Fr(~sub) ]
+  --[ Subscribed(~sub, 'device/offline') ]->
+    [ Subscriber(~sub, 'device/offline') ]
+
+rule Connect_WithWill:
+    [ Fr(~cid), Fr(~w1p) ]
+  --[ ClientConnect(~cid), WillRegistered(~cid, 'device/offline', ~w1p) ]->
+    [ Session(~cid, 'device/offline', ~w1p) ]
+
+rule NormalDisconnect:
+    [ Session(cid, w1t, w1p) ]
+  --[ Disconnected(cid) ]->
+    [ WillMessage(w1t, w1p) ]
+
+// Vulnerable: the second CONNECT's Will W2 becomes a Will message before the
+// connection is closed.
+rule SecondConnect_Vulnerable:
+    [ Session(cid, w1t, w1p), Fr(~w2p) ]
+  --[ SecondConnect(cid, 'device/offline', ~w2p),
+      Disconnected(cid) ]->
+    [ WillMessage('device/offline', ~w2p) ]
+
+rule Deliver_Will:
+    [ WillMessage(t, p), Subscriber(sub, t) ]
+  --[ WillDelivered(sub, t, p) ]->
+    [ ]
+
+rule NormalPublish:
+    [ Session(cid, w1t, w1p), Fr(~topic), Fr(~payload) ]
+  --[ Publish(cid, ~topic, ~payload) ]->
+    [ Session(cid, w1t, w1p) ]
+
+rule Ping:
+    [ Session(cid, w1t, w1p) ]
+  --[ Ping(cid) ]->
+    [ Session(cid, w1t, w1p) ]
+
+lemma second_connect_no_will:
+  "All cid w2t w2p sub #i #j.
+    SecondConnect(cid, w2t, w2p) @ #i
+    & WillDelivered(sub, w2t, w2p) @ #j
+    & #i < #j
+    ==> F"
+
+lemma exists_attack:
+  exists-trace
+  "Ex cid w1t w1p w2t w2p sub #i #j #k.
+    WillRegistered(cid, w1t, w1p) @ #i
+    & SecondConnect(cid, w2t, w2p) @ #j
+    & WillDelivered(sub, w2t, w2p) @ #k
+    & #i < #j & #j < #k"
+
+lemma exists_normal_will_delivery:
+  exists-trace
+  "Ex cid w1t w1p sub #i #j.
+    WillRegistered(cid, w1t, w1p) @ #i
+    & WillDelivered(sub, w1t, w1p) @ #j
+    & #i < #j"
+
+end

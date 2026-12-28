@@ -1,0 +1,71 @@
+/*
+ * F1 — Fast-DDS participant allocation before authentication
+ * (enriched protocol-level working model)
+ *
+ * Adds a bounded table (two slots), a second pre-authentication allocation, a
+ * normal legitimate join, table-full detection and a rejection consequence.
+ * The failed-authentication entries remain pending; the security property
+ * requires failed authentication to free/remove the entry.
+ */
+
+theory FastDDS_PreAuthAllocation_Protocol_R1
+begin
+
+rule Local_Participant:
+    [ Fr(~l) ]
+  --[ LocalParticipant(~l) ]->
+    [ Local(~l) ]
+
+rule Setup_Table:
+    [ ]
+  --[ TableSetup('2') ]->
+    [ FreeSlot('s1'), FreeSlot('s2') ]
+
+rule SPDP_BeforeAuthentication:
+    [ Local(l), FreeSlot(slot), Fr(~g) ]
+  --[ SPDP(~g), PreAuthAllocation(~g) ]->
+    [ Pending(~g, slot) ]
+
+rule AuthenticationFailed:
+    [ Pending(g, slot) ]
+  --[ AuthFailed(g), ResidualEntry(g) ]->
+    [ Pending(g, slot) ]
+
+rule AuthenticationSucceeded:
+    [ Pending(g, slot) ]
+  --[ AuthSuccess(g) ]->
+    [ Authenticated(g, slot) ]
+
+rule RemoveEntry:
+    [ Pending(g, slot) ]
+  --[ EntryRemoved(g) ]->
+    [ FreeSlot(slot) ]
+
+// A legitimate participant needs a free slot. When both entries are pending
+// from failed authentication, no free slot remains.
+rule Legitimate_Join:
+    [ Local(l), FreeSlot(slot), Fr(~g) ]
+  --[ LegitJoin(~g), AuthSuccess(~g) ]->
+    [ Authenticated(~g, slot) ]
+
+rule Lease_Renewal:
+    [ Local(l) ]
+  --[ LeaseRenewal(l) ]->
+    [ Local(l) ]
+
+lemma failed_auth_removes_entry:
+  "All g #i.
+    AuthFailed(g) @ #i
+    ==> (Ex #j. EntryRemoved(g) @ #j & (#i < #j | #i = #j))"
+
+lemma exists_residual_entry:
+  exists-trace
+  "Ex g #i.
+    AuthFailed(g) @ #i
+    & ResidualEntry(g) @ #i"
+
+lemma exists_authenticated_entry:
+  exists-trace
+  "Ex g #i. AuthSuccess(g) @ #i"
+
+end

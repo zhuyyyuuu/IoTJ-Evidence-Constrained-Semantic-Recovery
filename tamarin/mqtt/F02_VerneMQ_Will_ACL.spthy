@@ -1,0 +1,185 @@
+/*
+ * Tamarin Model: VerneMQ — MQTT v5 Core Protocol Model
+ *
+ * Core confirmed vulnerabilities:
+ * - Session Takeover: ✅D — same cid takeover, subs transferred without ACL
+ * - Will ACL bypass:   check at CONNECT only; Will publication is not rechecked
+ *
+ * Additional (source-confirmed, harder to model):
+ * - Re-auth no downgrade: enhanced AUTH keeps old State.subs
+ * - Session Expiry Bypass: session_expiry_interval manipulation
+ *
+ * Modeling note (R1.1):
+ * - The CONNECT-time auth_on_publish check on the Will topic is encoded by
+ *   AclCheck at Connect_AuthWill. Disconnect_WillFire publishes the Will without
+ *   a fresh AclCheck, matching VerneMQ's check-only-at-CONNECT behavior.
+ */
+
+theory VerneMQ_v5_WillACL_R1_1
+begin
+
+// ============================================================
+// FACTS
+// ============================================================
+// !AuthOK(cid)                   — authenticated
+// Connected(cid)                 — active connection
+// WillMsg(cid, s, xreg, topic, payload, e) — will stored with session/request/epoch
+// SubState(cid, topic)           — active subscription
+
+// ============================================================
+// 1. CONNECTION
+// ============================================================
+
+rule Connect_Auth:
+    [ Fr(~cid) ]
+  --[ Connect(~cid), Auth(~cid) ]->
+    [ Connected(~cid), !AuthOK(~cid) ]
+
+// ACL fact created for the authenticated client and Will topic. In VerneMQ,
+// check_will/4 calls auth_on_publish at CONNECT; this is the connect-time check.
+rule Init_Acl:
+    [ Fr(~cid), Fr(~topic) ]
+  --[ AclInit(~cid, ~topic) ]->
+    [ !Acl(~cid, ~topic, 'pub') ]
+
+rule Connect_AuthWill:
+    [ !Acl(cid, topic, 'pub'), Fr(~payload), Fr(~s), Fr(~x_reg) ]
+  --[ Connect(cid), Auth(cid),
+      WillStore(cid, ~s, ~x_reg, topic, ~payload, 'e0'),
+      AclCheck(cid, topic, 'pub'),
+      WillReg(cid, ~s, ~x_reg, topic, 'e0'),
+      Authorized(cid, ~s, ~x_reg, topic, 'e0') ]->
+    [ Connected(cid), !AuthOK(cid),
+      WillMsg(cid, ~s, ~x_reg, topic, ~payload, 'e0') ]
+
+// ============================================================
+// 2. PUBLISH / SUBSCRIBE (NORMAL — with AclCheck reference)
+// ============================================================
+
+rule Publish_Normal:
+    [ Connected(cid), Fr(~topic), Fr(~payload) ]
+  --[ AclCheck(cid, ~topic, 'pub'), PublishMsg(cid, ~topic, ~payload) ]->
+    [ Connected(cid) ]
+
+rule Subscribe_Normal:
+    [ Connected(cid), Fr(~topic) ]
+  --[ AclCheck(cid, ~topic, 'sub'), SubCreated(cid, ~topic) ]->
+    [ Connected(cid), SubState(cid, ~topic) ]
+
+// ============================================================
+// 3. WILL (check at CONNECT only; no AclCheck at publication)
+// ============================================================
+
+rule Disconnect_WillFire:
+    [ Connected(cid), WillMsg(cid, s, x_reg, topic, payload, e), Fr(~x_pub) ]
+  --[ Disco(cid), WillPublish(cid, s, ~x_pub, topic, payload, 'e0') ]->
+    []
+
+// ============================================================
+// 4. SESSION TAKEOVER (BUG: subs transferred without AclCheck)
+// ============================================================
+
+rule Takeover_ReAuth:
+    [ Connected(old_cid), SubState(old_cid, topic),
+      Fr(~new_cid) ]
+  --[ Takeover(old_cid, ~new_cid) ]->
+    [ Connected(~new_cid), !AuthOK(~new_cid) ]
+
+// VULN: SubTransfer without AclCheck for new_cid
+rule Takeover_SubTransfer:
+    [ Connected(new_cid), SubState(old_cid, topic),
+      !AuthOK(new_cid) ]
+  --[ SubCreated(new_cid, topic), SubTransfer(old_cid, new_cid, topic) ]->
+    [ Connected(new_cid), SubState(new_cid, topic) ]
+
+// ============================================================
+// 5. ADVERSARY
+// ============================================================
+
+rule Adv_Connect:
+    [ Fr(~cid) ]
+  --[ AdvConnect(~cid) ]->
+    [ Connected(~cid), !AuthOK(~cid) ]
+
+// ============================================================
+// 6. SECURITY LEMMAS
+// ============================================================
+
+// L1: WillPublish must co-occur with AclCheck.
+lemma will_needs_acl:
+  "All cid s x t p e #i.
+    WillPublish(cid, s, x, t, p, e) @ #i
+    ==>
+    AclCheck(cid, t, 'pub') @ #i
+  "
+
+// R1.1: every publication instance needs its own prior authorization decision.
+// The CONNECT-time Authorized(cid, s, x_reg, topic, e0) is for the registration
+// request, not for the later publication instance x_pub.
+lemma will_publish_authorized:
+  "All cid s x t p e #i.
+    WillPublish(cid, s, x, t, p, e) @ #i
+    ==>
+    (Ex #j. Authorized(cid, s, x, t, e) @ #j & #j < #i)
+  "
+
+// Registration policy: the CONNECT-time decision covers the registration
+// request itself. This holds for VerneMQ; the delivery-policy property above
+// is the one that fails.
+lemma will_reg_authorized:
+  "All cid s x t e #i.
+    WillReg(cid, s, x, t, e) @ #i
+    ==>
+    (Ex #j. Authorized(cid, s, x, t, e) @ #j & #j = #i)
+  "
+
+// L2: Takeover SubTransfer must co-occur with AclCheck(new_cid).
+lemma takeover_transfer_needs_acl:
+  "All old_cid new_cid topic #i.
+    SubTransfer(old_cid, new_cid, topic) @ #i
+    ==>
+    AclCheck(new_cid, topic, 'sub') @ #i
+  "
+
+// ============================================================
+// 7. SANITY
+// ============================================================
+
+lemma exists_normal_trace:
+  exists-trace
+  "Ex cid topic payload #i #j #k.
+    Auth(cid) @ #i
+    & AclCheck(cid, topic, 'pub') @ #j
+    & PublishMsg(cid, topic, payload) @ #j
+    & Disco(cid) @ #k
+    & #i < #j & #j < #k
+  "
+
+lemma exists_will_trace:
+  exists-trace
+  "Ex cid s xr x t p #i #j.
+    WillStore(cid, s, xr, t, p, 'e0') @ #i
+    & Disco(cid) @ #j
+    & WillPublish(cid, s, x, t, p, 'e0') @ #j
+    & #i < #j
+  "
+
+// The CONNECT-time check is reachable, and it is absent at publication.
+lemma exists_will_connect_check:
+  exists-trace
+  "Ex cid s xr x t p #i #j.
+    AclCheck(cid, t, 'pub') @ #i
+    & WillStore(cid, s, xr, t, p, 'e0') @ #i
+    & WillPublish(cid, s, x, t, p, 'e0') @ #j
+    & #i < #j
+  "
+
+// The CONNECT-time registration decision is present for the registration request.
+lemma exists_will_reg_authorized:
+  exists-trace
+  "Ex cid s x t #i.
+    Authorized(cid, s, x, t, 'e0') @ #i
+    & WillReg(cid, s, x, t, 'e0') @ #i
+  "
+
+end

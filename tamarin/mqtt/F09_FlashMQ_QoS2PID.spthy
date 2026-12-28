@@ -1,0 +1,67 @@
+/*
+ * F9 — FlashMQ QoS2 packet-id residual (protocol-level working model)
+ *
+ * Adds connection, normal publish/subscribe/ping, an authorized QoS2 path,
+ * and a packet-id reuse attempt. The denied QoS2 path allocates the id but
+ * never emits PidReleased; the id remains in use and can be retried.
+ */
+
+theory FlashMQ_QoS2PID_Protocol_R1
+begin
+
+rule Connect:
+    [ Fr(~cid) ]
+  --[ Connect(~cid) ]->
+    [ Connected(~cid) ]
+
+rule Subscribe_Normal:
+    [ Connected(cid), Fr(~topic) ]
+  --[ AclCheck(cid, ~topic, 'sub'), SubCreated(cid, ~topic) ]->
+    [ Connected(cid), SubState(cid, ~topic) ]
+
+rule Publish_Normal:
+    [ Connected(cid), Fr(~topic), Fr(~payload) ]
+  --[ AclCheck(cid, ~topic, 'pub'), PublishMsg(cid, ~topic, ~payload) ]->
+    [ Connected(cid) ]
+
+rule Ping:
+    [ Connected(cid) ]
+  --[ Ping(cid) ]->
+    [ Connected(cid) ]
+
+rule QoS2_ACLDenied:
+    [ Connected(cid), Fr(~pid), Fr(~topic) ]
+  --[ AclDeniedQoS2(cid, ~pid, ~topic),
+      PidAllocated(cid, ~pid) ]->
+    [ Connected(cid), PidInUse(cid, ~pid) ]
+
+rule QoS2_Authorized:
+    [ Connected(cid), Fr(~pid), Fr(~topic) ]
+  --[ AclAllowedQoS2(cid, ~pid, ~topic),
+      PidAllocated(cid, ~pid),
+      PidReleased(cid, ~pid) ]->
+    [ Connected(cid) ]
+
+rule Reuse_Pid:
+    [ Connected(cid), PidInUse(cid, pid), Fr(~topic) ]
+  --[ PidReuseAttempt(cid, pid, ~topic) ]->
+    [ Connected(cid), PidInUse(cid, pid) ]
+
+lemma denied_qos2_releases_pid:
+  "All cid pid topic #i.
+    AclDeniedQoS2(cid, pid, topic) @ #i
+    & PidAllocated(cid, pid) @ #i
+    ==> (Ex #j. PidReleased(cid, pid) @ #j & (#i < #j | #i = #j))"
+
+lemma exists_denied_qos2:
+  exists-trace
+  "Ex cid pid topic #i.
+    AclDeniedQoS2(cid, pid, topic) @ #i
+    & PidAllocated(cid, pid) @ #i"
+
+lemma exists_pid_reuse:
+  exists-trace
+  "Ex cid pid topic #i.
+    PidReuseAttempt(cid, pid, topic) @ #i"
+
+end

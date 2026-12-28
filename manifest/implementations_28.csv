@@ -1,0 +1,29 @@
+Protocol,Implementation,Git Revision,Language,Type,LOC,"GitHub Stars (checked Oct. 27, 2026)"
+MQTT,gmqtt,a28cd4f,Go,Broker,32443,1.1k
+MQTT,comqtt,b22fda0,Go,Broker,37623,1.2k
+MQTT,Mochi,5b7f94b,Go,Broker,26299,1.9k
+MQTT,mosquitto,8a3f001,C,Broker,96216,11.3k
+MQTT,emqx,92c4b11,Erlang,Broker,360975,16.9k
+MQTT,VerneMQ,cccd5ad,Erlang,Broker,106324,3.6k
+MQTT,HiveMQ CE,eed2a43,Java,Broker,69121,1.2k
+MQTT,FlashMQ,1367d54,C++,Broker,37187,241
+MQTT,moquette,d1e8f22,Java,Broker,15804,2.5k
+MQTT,rumqtt,e886a78,Rust,Broker,27752,2.2k
+MQTT,hmq,c09a771,Go,Broker,4594,1.4k
+MQTT,NanoMQ,f0023ab,C,Broker,78898,2.6k
+MQTT,MQTTnet,e77a932,C#,Broker,90559,5.1k
+MQTT,Aedes,5158457,JavaScript,Broker,4377,2.0k
+MQTT,Mongoose,a11c4dd,C,Library,58897,13.1k
+CoAP,libcoap,7cf7465,C,Library,124140,920
+CoAP,aiocoap,f94e228,Python,Library,16821,293
+CoAP,go-coap,c885d01,Go,Library,22175,515
+CoAP,microcoap,29c5f88,C,Server,821,343
+CoAP,Californium,6b1a744,Java,Library,118068,774
+CoAP,Leshan,21226f1,Java,Server,123121,694
+CoAP,wakaama,b33d0aa,C,Server,33008,538
+CoAP,golioth-zephyr,55e1c99,C,Library,9236,77
+DDS,CycloneDDS,72e4f11,C,Stack,226893,1.4k
+DDS,Fast-DDS,0a33d88,C++,Stack,420453,2.9k
+DDS,OpenDDS,4b99f22,C++,Stack,725873,1.5k
+DDS,Dust-DDS,c66e033,Rust,Stack,51098,168
+DDS,RustDDS,a88f144,Rust,Stack,51314,464

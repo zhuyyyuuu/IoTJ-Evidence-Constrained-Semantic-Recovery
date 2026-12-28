@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "G2 structured semantic recovery output",
+  "description": "Four-group schema for the G2 single-pass schema-guided recovery arm. G2 does not use the G3 Scanner, Slicer, Validator, or Coupler.",
+  "type": "object",
+  "required": ["states", "condition_slices", "state_mutations", "single_steps"],
+  "additionalProperties": true,
+  "properties": {
+    "states": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/state"}
+    },
+    "condition_slices": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/condition_slice"}
+    },
+    "state_mutations": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/state_mutation"}
+    },
+    "single_steps": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/single_step"}
+    }
+  },
+  "definitions": {
+    "evidence": {
+      "type": "object",
+      "required": ["file", "function", "symbol", "line_start", "line_end", "snippet", "evidence_strength"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "function": {"type": "string"},
+        "symbol": {"type": "string"},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "snippet": {"type": "string"},
+        "evidence_strength": {
+          "type": "string",
+          "enum": ["implementation", "header_only", "test", "documentation", "inferred"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "state": {
+      "type": "object",
+      "required": ["state_id", "state_name", "role_scope", "state_kind", "represented_by", "defined_in", "evidence", "confidence"],
+      "properties": {
+        "state_id": {"type": "string", "minLength": 1},
+        "state_name": {"type": "string"},
+        "role_scope": {"type": "string"},
+        "state_kind": {"type": "string"},
+        "represented_by": {
+          "type": "object",
+          "properties": {
+            "variable": {"type": "string"},
+            "value": {"type": "string"},
+            "compound_conditions": {"type": "array", "items": {"type": "string"}}
+          },
+          "additionalProperties": true
+        },
+        "defined_in": {"type": "string"},
+        "evidence": {"type": "array", "items": {"$ref": "#/definitions/evidence"}},
+        "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+      },
+      "additionalProperties": true
+    },
+    "condition_slice": {
+      "type": "object",
+      "required": ["cs_id", "condition_text", "condition_kind", "security_kind", "defined_in", "evidence", "confidence"],
+      "properties": {
+        "cs_id": {"type": "string", "minLength": 1},
+        "condition_text": {"type": "string"},
+        "condition_kind": {"type": "string", "enum": ["ordinary_guard", "security_check"]},
+        "security_kind": {
+          "type": ["string", "null"],
+          "enum": ["authn", "authz", "ownership", "integrity", null]
+        },
+        "defined_in": {"type": "string"},
+        "evidence": {"type": "array", "items": {"$ref": "#/definitions/evidence"}},
+        "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+      },
+      "additionalProperties": true
+    },
+    "state_mutation": {
+      "type": "object",
+      "required": ["sm_id", "mutation_text", "target_state_id", "resource_effect", "defined_in", "evidence", "confidence"],
+      "properties": {
+        "sm_id": {"type": "string", "minLength": 1},
+        "mutation_text": {"type": "string"},
+        "target_state_id": {"type": "string"},
+        "resource_effect": {"type": "string"},
+        "defined_in": {"type": "string"},
+        "evidence": {"type": "array", "items": {"$ref": "#/definitions/evidence"}},
+        "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+      },
+      "additionalProperties": true
+    },
+    "single_step": {
+      "type": "object",
+      "required": ["step_id", "trigger_event", "trigger_direction", "role_scope", "state_machine_scope", "preconditions", "condition_slices", "state_mutations", "sends", "defined_in", "function_name", "line_start", "line_end", "security_relevance", "confidence"],
+      "properties": {
+        "step_id": {"type": "string", "minLength": 1},
+        "trigger_event": {"type": "string"},
+        "trigger_direction": {"type": "string", "enum": ["recv", "send", "internal", "error"]},
+        "role_scope": {"type": "string"},
+        "state_machine_scope": {"type": "string"},
+        "preconditions": {"type": "array", "items": {"type": "string"}},
+        "condition_slices": {"type": "array", "items": {"type": "string"}},
+        "state_mutations": {"type": "array", "items": {"type": "string"}},
+        "sends": {"type": "array", "items": {"type": "string"}},
+        "defined_in": {"type": "string"},
+        "function_name": {"type": "string"},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "security_relevance": {"type": "string"},
+        "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+      },
+      "additionalProperties": true
+    }
+  }
+}

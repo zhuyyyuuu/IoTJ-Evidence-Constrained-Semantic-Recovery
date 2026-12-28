@@ -1,0 +1,81 @@
+/*
+ * F7 — MQTTnet RPC response injection (protocol-level working model)
+ *
+ * Source: MqttRpcClient.cs:120 removes the waiting call by response-topic and
+ * accepts the initial response without checking the sender or correlation.
+ *
+ * Added protocol context: clients/adversary/server connect and subscribe, the
+ * victim creates an RPC request with response topic, the adversary observes it
+ * and publishes a forged response; the victim accepts it before the server's
+ * response. Ping and normal publish provide background behavior.
+ */
+
+theory MQTTnet_RPC_Protocol_R1
+begin
+
+rule Client_Connect:
+    [ Fr(~cid) ]
+  --[ ClientConnected(~cid) ]->
+    [ Online(~cid) ]
+
+rule Attacker_Connect:
+    [ ]
+  --[ AttackerConnected('adversary') ]->
+    [ Online('adversary') ]
+
+rule Server_Connect:
+    [ ]
+  --[ ServerConnected('server') ]->
+    [ Online('server') ]
+
+rule Client_Subscribe:
+    [ Online(cid), Fr(~topic) ]
+  --[ Subscribed(cid, ~topic) ]->
+    [ Online(cid), Subscription(cid, ~topic) ]
+
+rule RPC_Request:
+    [ Online(vid), Subscription(vid, ~rt),
+      Fr(~x), Fr(~reqt), Fr(~corr) ]
+  --[ RPCRequest(vid, ~x, ~reqt, ~rt, ~corr) ]->
+    [ Online(vid), Subscription(vid, ~rt), Waiting(vid, ~x, ~rt, ~corr),
+      !RequestPublished(vid, ~x, ~reqt, ~rt, ~corr) ]
+
+rule Attacker_Response:
+    [ Online('adversary'), Waiting(vid, x, rt, corr),
+      !RequestPublished(vid, x, reqt, rt, corr) ]
+  --[ ResponseAccepted(vid, x, 'adversary') ]->
+    [ Online('adversary') ]
+
+rule Server_Response:
+    [ Online('server'), Waiting(vid, x, rt, corr) ]
+  --[ ResponseAccepted(vid, x, 'server') ]->
+    [ Online('server') ]
+
+rule Ping:
+    [ Online(cid) ]
+  --[ Ping(cid) ]->
+    [ Online(cid) ]
+
+rule Normal_Publish:
+    [ Online(cid), Fr(~topic), Fr(~payload) ]
+  --[ Publish(cid, ~topic, ~payload) ]->
+    [ Online(cid) ]
+
+lemma response_from_server:
+  "All vid x src #i. ResponseAccepted(vid, x, src) @ #i ==> src = 'server'"
+
+lemma exists_attack:
+  exists-trace
+  "Ex vid x reqt rt corr #i #j.
+    RPCRequest(vid, x, reqt, rt, corr) @ #i
+    & ResponseAccepted(vid, x, 'adversary') @ #j
+    & #i < #j"
+
+lemma exists_normal_trace:
+  exists-trace
+  "Ex vid x reqt rt corr #i #j.
+    RPCRequest(vid, x, reqt, rt, corr) @ #i
+    & ResponseAccepted(vid, x, 'server') @ #j
+    & #i < #j"
+
+end

@@ -1,0 +1,129 @@
+/*
+ * F3 — libcoap CoAP forward proxy authorization (enriched working model)
+ *
+ * Actors: client, forward proxy, origin server, internal resource.
+ * Protocol context: session, request, target, authorization decision, normal
+ * authorized forwarding, vulnerable forwarding, origin response, observe path
+ * and ping. The authorization schema remains Authorized(s,x,t,e).
+ *
+ * The vulnerable path Proxy_Forward forwards a request without consuming an
+ * authorization decision; Proxy_Forward_Authorized is the normal control path.
+ */
+
+theory libcoap_proxy_R1_1
+begin
+builtins: symmetric-encryption, hashing
+
+rule Setup_Actors:
+    [ ]
+  --[ ActorsSetup('client', 'proxy', 'origin', 'internal'),
+      Policy('proxy_forward', 'auth_required') ]->
+    [ !Client('client'),
+      !Proxy('proxy'),
+      !Origin('origin'),
+      !ResourceName('internal'),
+      !NeedAuth('proxy_forward') ]
+
+rule Session_NoSec:
+    [ Fr(~s) ]
+  -->
+    [ Session(~s) ]
+
+rule Resource_Create:
+    [ Fr(~r) ]
+  -->
+    [ Resource(~r) ]
+
+// A client creates a request for a target through the proxy.
+rule Client_Request:
+    [ !Client(c), Session(s), Fr(~x), Fr(~t) ]
+  --[ CoAPRequest(c, s, ~x, ~t) ]->
+    [ Request(s, ~x, ~t) ]
+
+rule Ping:
+    [ Session(s), !Proxy('proxy') ]
+  --[ Ping(s, 'proxy') ]->
+    [ Session(s) ]
+
+/* Policy-side authorization decision for a request.  This is the decision
+ * that the proxy should consume before forwarding. */
+rule Proxy_Authorize:
+    [ Request(s, x, t), !Proxy('proxy'), !NeedAuth('proxy_forward') ]
+  --[ Authorized(s, x, t, 'e0') ]->
+    [ Grant(s, x, t, 'e0') ]
+
+/* VP03: proxy forwards the request without consuming an authorization. */
+rule Proxy_Forward:
+    [ Request(s, x, t), !Proxy('proxy') ]
+  --[ ProxyForwarded(s, x, t, 'e0') ]->
+    [ ProxySent(s, t) ]
+
+/* Normal control path: an authorized request is forwarded. */
+rule Proxy_Forward_Authorized:
+    [ Grant(s, x, t, 'e0'), !Proxy('proxy') ]
+  --[ AuthorizedForward(s, x, t, 'e0') ]->
+    [ ProxySent_Authorized(s, t) ]
+
+rule Origin_Respond:
+    [ ProxySent(s, t), !Origin('origin') ]
+  --[ OriginResponse(s, t) ]->
+    [ ]
+
+rule Origin_Respond_Authorized:
+    [ ProxySent_Authorized(s, t), !Origin('origin') ]
+  --[ OriginResponse_Authorized(s, t) ]->
+    [ ]
+
+/* VP01: observe without authorization (kept from the original model). */
+rule Observe_Unauthorized:
+    [ Session(s), Resource(r) ]
+  --[ ObserveSubscribed(s, r) ]->
+    [ ObserveActive(r, s) ]
+
+rule Observe_Authorize:
+    [ Session(s), Resource(r) ]
+  --[ AuthorizedObserve(s, r, 'e0') ]->
+    [ ObserveGrant(s, r), Resource(r) ]
+
+rule Observe_Authorized:
+    [ ObserveGrant(s, r), Resource(r) ]
+  --[ ObserveSubscribed_Authorized(s, r) ]->
+    [ ObserveActive(r, s) ]
+
+/* The forwarded request reaches the internal resource (SSRF consequence). */
+rule Proxy_SSRF:
+    [ ProxySent(s, t), !ResourceName('internal') ]
+  --[ SSRF_Access(s, t) ]->
+    [ InternalHit(s, t) ]
+
+// ============================================================
+// Lemmas
+// ============================================================
+
+lemma observe_requires_auth:
+  all-traces "All s r #i. ObserveSubscribed(s, r) @ #i ==> F"
+
+lemma proxy_requires_auth:
+  all-traces "All s x t e #i.
+    ProxyForwarded(s, x, t, e) @ #i
+    ==> (Ex #j. Authorized(s, x, t, e) @ #j & #j < #i)"
+
+lemma proxy_auth_exists:
+  exists-trace "Ex s x t #i. Authorized(s, x, t, 'e0') @ #i"
+
+lemma observe_exists:
+  exists-trace "Ex s r #i. ObserveSubscribed(s, r) @ #i"
+
+lemma proxy_exists:
+  exists-trace "Ex s x t #i. ProxyForwarded(s, x, t, 'e0') @ #i"
+
+lemma ssrf_exists:
+  exists-trace "Ex s t #i. SSRF_Access(s, t) @ #i"
+
+lemma authorized_forward_exists:
+  exists-trace "Ex s x t #i. AuthorizedForward(s, x, t, 'e0') @ #i"
+
+lemma observe_authorized_exists:
+  exists-trace "Ex s r #i. ObserveSubscribed_Authorized(s, r) @ #i"
+
+end

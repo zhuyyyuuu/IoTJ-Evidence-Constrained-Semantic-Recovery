@@ -1,0 +1,29 @@
+Protocol,Implementation,Initial Gaps,Fully Resolved,Partially Resolved,Unresolved In-Scope (Initial),Unresolved External (Initial),Bounded Exceptions,Post-Backtracking Resolved,Post-Backtracking Unresolved,Final In-Scope Unresolved,Final External Unresolved,Final |V|,Resolution Rate (%)
+MQTT,gmqtt,10,10,0,0,0,0,0,0,0,0,0,100.0
+MQTT,comqtt,10,9,0,1,0,0,0,0,1,0,1,90.0
+MQTT,Mochi,14,14,0,0,0,0,0,0,0,0,0,100.0
+MQTT,mosquitto,18,16,1,0,0,1,0,0,0,0,0,88.9
+MQTT,emqx,18,18,0,0,0,0,0,0,0,0,0,100.0
+MQTT,VerneMQ,17,17,0,0,0,0,0,2,2,0,2,100.0
+MQTT,HiveMQ CE,20,14,4,2,0,0,0,0,2,0,2,70.0
+MQTT,FlashMQ,18,17,0,1,0,0,0,0,1,0,1,94.4
+MQTT,moquette,13,9,1,3,0,0,1,0,3,0,3,69.2
+MQTT,rumqtt,15,14,1,0,0,0,0,0,0,0,0,93.3
+MQTT,hmq,13,12,0,0,1,0,0,0,0,1,1,92.3
+MQTT,NanoMQ,12,12,0,0,0,0,0,0,0,0,0,100.0
+MQTT,MQTTnet,20,20,0,0,0,0,1,0,0,0,0,100.0
+MQTT,Aedes,18,17,1,0,0,0,0,0,0,0,0,94.4
+MQTT,Mongoose,23,23,0,0,0,0,0,0,0,0,0,100.0
+CoAP,libcoap,12,8,3,1,0,0,0,0,1,0,1,66.7
+CoAP,aiocoap,11,11,0,0,0,0,0,0,0,0,0,100.0
+CoAP,go-coap,15,14,0,0,1,0,0,0,0,1,1,93.3
+CoAP,microcoap,20,19,0,0,0,1,0,0,0,0,0,95.0
+CoAP,Californium,10,3,3,4,0,0,0,0,4,0,4,30.0
+CoAP,Leshan,18,18,0,0,0,0,0,4,4,0,4,100.0
+CoAP,wakaama,12,12,0,0,0,0,0,0,0,0,0,100.0
+CoAP,golioth-zephyr,11,11,0,0,0,0,1,0,0,0,0,100.0
+DDS,CycloneDDS,16,11,2,0,0,3,0,0,0,0,0,68.8
+DDS,Fast-DDS,20,14,1,5,0,0,0,0,5,0,5,70.0
+DDS,OpenDDS,22,13,4,5,0,0,0,0,5,0,5,59.1
+DDS,Dust-DDS,9,9,0,0,0,0,0,0,0,0,0,100.0
+DDS,RustDDS,20,16,0,4,0,0,0,0,4,0,4,80.0

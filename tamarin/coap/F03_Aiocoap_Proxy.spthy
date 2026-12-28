@@ -1,0 +1,85 @@
+/*
+ * F3 — aiocoap CoAP forward proxy authorization
+ *
+ * Source anchor: aiocoap/proxy/server.py (ForwardProxy.apply_redirection)
+ * accepts a request carrying Proxy-Scheme and Uri-Host and forwards it to the
+ * requested target. The forward proxy path does not validate the target
+ * against a deployment authorization policy.
+ *
+ * The model mirrors the F3 libcoap model so the two affected implementations
+ * can be compared. Schema: Authorized(s,x,t,e).
+ */
+
+theory aiocoap_proxy_R1
+begin
+builtins: symmetric-encryption, hashing
+
+rule Setup_Actors:
+    [ ]
+  --[ ActorsSetup('client', 'proxy', 'origin', 'internal'),
+      Policy('proxy_forward', 'auth_required') ]->
+    [ !Client('client'),
+      !Proxy('proxy'),
+      !Origin('origin'),
+      !ResourceName('internal'),
+      !NeedAuth('proxy_forward') ]
+
+rule Client_Request:
+    [ !Client(c), Fr(~x), Fr(~t) ]
+  --[ CoAPRequest(c, ~x, ~t) ]->
+    [ Request(~x, ~t) ]
+
+rule Ping:
+    [ !Proxy('proxy') ]
+  --[ Ping('proxy') ]->
+    [ ]
+
+rule Proxy_Authorize:
+    [ Request(x, t), !Proxy('proxy'), !NeedAuth('proxy_forward') ]
+  --[ Authorized(x, t, 'e0') ]->
+    [ Grant(x, t, 'e0') ]
+
+// Vulnerable: ForwardProxy forwards without consuming an authorization.
+rule Proxy_Forward:
+    [ Request(x, t), !Proxy('proxy') ]
+  --[ ProxyForwarded(x, t, 'e0') ]->
+    [ ProxySent(x, t) ]
+
+rule Proxy_Forward_Authorized:
+    [ Grant(x, t, 'e0'), !Proxy('proxy') ]
+  --[ AuthorizedForward(x, t, 'e0') ]->
+    [ ProxySent_Authorized(x, t) ]
+
+rule Origin_Respond:
+    [ ProxySent(x, t), !Origin('origin') ]
+  --[ OriginResponse(x, t) ]->
+    [ ]
+
+rule Origin_Respond_Authorized:
+    [ ProxySent_Authorized(x, t), !Origin('origin') ]
+  --[ OriginResponse_Authorized(x, t) ]->
+    [ ]
+
+rule Proxy_SSRF:
+    [ ProxySent(x, t), !ResourceName('internal') ]
+  --[ SSRF_Access(x, t) ]->
+    [ InternalHit(x, t) ]
+
+lemma proxy_requires_auth:
+  all-traces "All x t e #i.
+    ProxyForwarded(x, t, e) @ #i
+    ==> (Ex #j. Authorized(x, t, e) @ #j & #j < #i)"
+
+lemma proxy_auth_exists:
+  exists-trace "Ex x t #i. Authorized(x, t, 'e0') @ #i"
+
+lemma proxy_exists:
+  exists-trace "Ex x t #i. ProxyForwarded(x, t, 'e0') @ #i"
+
+lemma ssrf_exists:
+  exists-trace "Ex x t #i. SSRF_Access(x, t) @ #i"
+
+lemma authorized_forward_exists:
+  exists-trace "Ex x t #i. AuthorizedForward(x, t, 'e0') @ #i"
+
+end

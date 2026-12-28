@@ -1,0 +1,20 @@
+{
+  "g1_raw_valid": 3791,
+  "g1_raw_total": 3894,
+  "g1_excluded_protocol_irrelevant": 236,
+  "g1_untagged_retained": 147,
+  "g1_valid": 3555,
+  "g1_total": 3658,
+  "g2_valid": 3665,
+  "g2_total": 3764,
+  "g3_valid": 4779,
+  "g3_total": 4840,
+  "g3_minus_g2": 1114,
+  "validation_rejected": 194,
+  "backtracked": 433,
+  "pilot_judging_pass_consistency": {
+    "agreed": 130,
+    "total": 133,
+    "percent": 97.7
+  }
+}

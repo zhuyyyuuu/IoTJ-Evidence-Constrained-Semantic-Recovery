@@ -1,0 +1,70 @@
+Protocol,Scenario,Baseline,Checkpoint ID,Checkpoint Definition,Baseline Verdict,Ours Verdict,Classification
+MQTT,hmq Will,MQTTactic,h10,Shared-subscription group delivery (no single-select),P,-,Base.
+MQTT,hmq Will,MQTTactic,h11,Delivery reliability (retain ignored / no retry / give-up on lookup error),-,-,None
+MQTT,hmq Will,MQTTactic,h12,$SYS offline notification and credential exposure,-,V,Ours
+MQTT,hmq Will,MQTTactic,h3,Disconnect-cause branch (timeout / read error / DISCONNECT / protocol violation),-,V,Ours
+MQTT,hmq Will,MQTTactic,h4,Normal disconnect: clear the Will without publishing,-,V,Ours
+MQTT,hmq Will,MQTTactic,h5,Abnormal disconnect: retain the Will and enter the publish path,P,V,Both
+MQTT,hmq Will,MQTTactic,h6,Idempotent Close and subscription cleanup,-,V,Ours
+MQTT,hmq Will,MQTTactic,h7,Read the pending Will and publish it,V,V,Both
+MQTT,hmq Will,MQTTactic,h8,Subscriber lookup and wildcard matching semantics,-,V,Ours
+MQTT,hmq Will,MQTTactic,h9,Fan-out delivery without an authorization check,V,V,Both
+MQTT,mosquitto takeover,MQTTactic,t1,Authentication and same-ClientID detection entry,P,P,Both
+MQTT,mosquitto takeover,MQTTactic,t2,Reject a second CONNECT on the same connection,-,V,Ours
+MQTT,mosquitto takeover,MQTTactic,t3,Clean start / session-continuation branch,P,P,Both
+MQTT,mosquitto takeover,MQTTactic,t4,Old-session subscriptions: clear vs migrate (no per-subscription recheck),P,P,Both
+MQTT,mosquitto takeover,MQTTactic,t5,Message inheritance and per-message re-authorization,P,P,Both
+MQTT,mosquitto takeover,MQTTactic,t6,Old Will disposition (three-way publish / otherwise clear),P,P,Both
+MQTT,mosquitto takeover,MQTTactic,t7,Old connection termination and notification,P,P,Both
+MQTT,mosquitto takeover,MQTTactic,t8,Old context final state and deferred release,-,V,Ours
+MQTT,mosquitto takeover,MQTTactic,t9,New connection registration and CONNACK flow,P,P,Both
+MQTT,mosquitto Will,MQTTactic,m1,Will creation and protocol validation,P,P,Both
+MQTT,mosquitto Will,MQTTactic,m10,Shutdown and kick-out paths,P,P,Both
+MQTT,mosquitto Will,MQTTactic,m2,Disconnect trigger paths (keepalive / read-write error / mux),-,P,Ours
+MQTT,mosquitto Will,MQTTactic,m3,Will trigger guard and delayed branch,P,V,Both
+MQTT,mosquitto Will,MQTTactic,m4,WRITE authorization before publish (denial silently drops),P,V,Both
+MQTT,mosquitto Will,MQTTactic,m5,Enqueue and delivery fan-out linkage,P,P,Both
+MQTT,mosquitto Will,MQTTactic,m6,Per-subscriber READ authorization,P,P,Both
+MQTT,mosquitto Will,MQTTactic,m7,Chain-level authorization summary (exactly two checks),V,-,Base.
+MQTT,mosquitto Will,MQTTactic,m8,Delay and expiry delivery mechanism,-,P,Ours
+MQTT,mosquitto Will,MQTTactic,m9,Cleanup and release (including dangling risk),-,P,Ours
+MQTT,FlashMQ retained,MQTTactic,r1,Publish authorization gate (write permission),P,P,Both
+MQTT,FlashMQ retained,MQTTactic,r10,Privileged publish path (plugin / $SYS),P,P,Both
+MQTT,FlashMQ retained,MQTTactic,r2,Retain storage decision (tri-state / mode / clear),P,P,Both
+MQTT,FlashMQ retained,MQTTactic,r3,Storage structure and node internals,-,P,Ours
+MQTT,FlashMQ retained,MQTTactic,r4,Subscription authorization and registration,P,P,Both
+MQTT,FlashMQ retained,MQTTactic,r5,Replay trigger condition (success / non-shared / pattern),P,V,Both
+MQTT,FlashMQ retained,MQTTactic,r6,Replay matching semantics (wildcard / $ tree),-,-,None
+MQTT,FlashMQ retained,MQTTactic,r7,Replay delivery authorization and per-delivery details,P,P,Both
+MQTT,FlashMQ retained,MQTTactic,r8,Lifecycle and persistence/loading,-,P,Ours
+MQTT,FlashMQ retained,MQTTactic,r9,Will x retain interaction,P,V,Both
+CoAP,libcoap exchange,CoAPDialect,C01,CON vs. NON request/response dispatch and response-type selection,V,V,Both
+CoAP,libcoap exchange,CoAPDialect,C02,Empty ACK transitions a pending CON exchange from ACK-waiting (w4Ack) to separate-response waiting (w4Rsp),V,V,Both
+CoAP,libcoap exchange,CoAPDialect,C03,Token/MID association across piggybacked ACK and separate responses,V,P,Both
+CoAP,libcoap exchange,CoAPDialect,C04,"ACK timeout, exponential retransmission and MAX_RETRANSMIT termination",V,V,Both
+CoAP,libcoap exchange,CoAPDialect,C05,RST cancels a pending exchange and related subscription state,V,V,Both
+CoAP,libcoap exchange,CoAPDialect,C06,Empty CON (CoAP ping) receives an RST (sendReset),V,V,Both
+CoAP,libcoap exchange,CoAPDialect,C07,Duplicate request/response MID de-duplication and cached-response replay (findRspRcd),V,P,Both
+CoAP,libcoap exchange,CoAPDialect,C08,Invalid/empty message and malformed header rejection,P,V,Both
+CoAP,libcoap exchange,CoAPDialect,C09,Send-window/congestion or send-queue gating,V,V,Both
+CoAP,libcoap exchange,CoAPDialect,C10,Error callback and session/queue cleanup after retransmission give-up,-,P,Ours
+DDS,CycloneDDS security,DDS-SecurityVerif,D01,SPDP discovery triggers authentication (discovery-before-auth ordering),V,V,Both
+DDS,CycloneDDS security,DDS-SecurityVerif,D02,Three-step authentication handshake (request/reply/final) progression,V,V,Both
+DDS,CycloneDDS security,DDS-SecurityVerif,D03,Mutual-authentication correspondence (both directions),V,P,Both
+DDS,CycloneDDS security,DDS-SecurityVerif,D04,Explicit authentication success/reject outcome state,-,V,Ours
+DDS,CycloneDDS security,DDS-SecurityVerif,D05,Handshake retransmission/backoff and timeout termination (OMG Fig. 9),-,V,Ours
+DDS,CycloneDDS security,DDS-SecurityVerif,D06,Handshake and cryptographic handle lifecycle/release,-,V,Ours
+DDS,CycloneDDS security,DDS-SecurityVerif,D07,Remote participant admission and proxy-table cap/cleanup during discovery,-,P,Ours
+DDS,CycloneDDS security,DDS-SecurityVerif,D08,Permission-document and identity binding,V,V,Both
+DDS,CycloneDDS security,DDS-SecurityVerif,D09,Topic/endpoint read-write permission checks and cross-stage order,V,P,Both
+DDS,CycloneDDS security,DDS-SecurityVerif,D10,Pre-block of an unauthenticated data channel (reject unauthenticated RTPS traffic),-,V,Ours
+DDS,Fast-DDS security,DDS-SecurityVerif,D01,SPDP discovery triggers authentication (discovery-before-auth ordering),V,P,Both
+DDS,Fast-DDS security,DDS-SecurityVerif,D02,Three-step authentication handshake (request/reply/final) progression,V,V,Both
+DDS,Fast-DDS security,DDS-SecurityVerif,D03,Mutual-authentication correspondence (both directions),V,P,Both
+DDS,Fast-DDS security,DDS-SecurityVerif,D04,Explicit authentication success/reject outcome state,-,V,Ours
+DDS,Fast-DDS security,DDS-SecurityVerif,D05,Handshake retransmission/backoff and timeout termination (OMG Fig. 9),-,P,Ours
+DDS,Fast-DDS security,DDS-SecurityVerif,D06,Handshake and cryptographic handle lifecycle/release,-,P,Ours
+DDS,Fast-DDS security,DDS-SecurityVerif,D07,Remote participant admission and proxy-table cap/cleanup during discovery,-,V,Ours
+DDS,Fast-DDS security,DDS-SecurityVerif,D08,Permission-document and identity binding,V,-,Base.
+DDS,Fast-DDS security,DDS-SecurityVerif,D09,Topic/endpoint read-write permission checks and cross-stage order,V,-,Base.
+DDS,Fast-DDS security,DDS-SecurityVerif,D10,Pre-block of an unauthenticated data channel (reject unauthenticated RTPS traffic),-,-,None

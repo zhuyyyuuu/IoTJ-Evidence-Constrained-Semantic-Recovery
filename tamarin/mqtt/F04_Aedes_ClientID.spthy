@@ -1,0 +1,248 @@
+/*
+ * Aedes MQTT — Enhanced Protocol Model (v2.3)
+ *
+ * IR-aligned model with Tamarin-optimized state representation.
+ * Every IR rule contract mapped to a rule or explicitly noted as blocked.
+ * Every IR action event has a corresponding Tamarin action fact.
+ * State facts kept minimal (B_Session = v1 approach) to avoid constraint explosion.
+ *
+ * IR coverage:
+ *   rc_01  → B_HandleConnect
+ *   rc_02  → BLOCKED (see note)
+ *   rc_03  → B_HandleTakeover
+ *   rc_04  → B_HandleUncleanDisconnect
+ *   rc_05  → B_HandleCleanDisconnect
+ *   rc_06  → BLOCKED (see note)
+ *
+ * rc_02/rc_06 note: Auth failure is a blocked candidate — storeWill() runs
+ *   after authenticate(), so auth-failed connects never have a will to publish.
+ *   No Tamarin rule needed (absence of path from failed-auth to WillPublished).
+ *
+ * R1.1 modeling note: the auto-generated ClientID is represented as the pair
+ * <uuid, counter>. The implementation's ClientID string exposes these
+ * components; modeling the pair makes the adversary's ability to parse and
+ * predict the next counter explicit, and avoids unsound pattern matching on an
+ * opaque function symbol (the previous wellformedness warning).
+ */
+
+theory Aedes_MQTT_v2_R1
+begin
+
+functions: next/1, prev/1
+
+// ============================================================
+// TLS CHANNEL
+// ============================================================
+rule TLS_Deliver: [ TLS_Out(cid, msg) ] --> [ TLS_In(cid, msg) ]
+
+// ============================================================
+// 1. CONNECT (rc_01)
+// ============================================================
+
+rule C_SendConnect:
+    [ Fr(~cid), Fr(~willTopic), Fr(~willPayload) ]
+  --[ ClientConnects(~cid) ]->
+    [ TLS_Out(~cid, <'connect', ~cid, ~willTopic, ~willPayload>) ]
+
+rule C_SendConnectEmpty:
+    [ Fr(~session) ]
+  --[ ClientConnectsEmpty() ]->
+    [ C_WaitingID(~session),
+      TLS_Out(~session, <'connect', 'empty', 'none', 'none'>) ]
+
+// rc_01: verify_auth → register_will → send_connack(0)
+rule B_HandleConnect:
+    [ TLS_In(cid, <'connect', cid, willTopic, willPayload>) ]
+  --[ SessionCreated(cid),
+      Authenticated(cid),              // IR: verify_auth
+      WillRegistered(cid, willTopic, willPayload)  // IR: register_will
+    ]->
+    [ B_Session(cid, willTopic, willPayload),
+      TLS_Out(cid, <'connack', cid>) ]
+
+rule B_AssignAutoID:
+    [ TLS_In(session, <'connect', 'empty', 'none', 'none'>),
+      Fr(~uuid), Fr(~counter) ]
+  --[ AutoIDAssigned(<~uuid, ~counter>),
+      Authenticated(<~uuid, ~counter>) ]->
+    [ B_Session(<~uuid, ~counter>, 'none', 'none'),
+      TLS_Out(session, <'connack', <~uuid, ~counter>>) ]
+
+rule C_RecvConnack:
+    [ C_WaitingID(session), TLS_In(session, <'connack', cid>) ]
+  --[ ClientBound(cid) ]->
+    [ C_Connected(cid) ]
+
+// ============================================================
+// 2. $SYS BROADCAST
+// ============================================================
+rule B_BroadcastSession:
+    [ B_Session(cid, willTopic, willPayload) ]
+  --[ ClientIDPublished(cid) ]->
+    [ B_Session(cid, willTopic, willPayload), Out(cid) ]
+
+// ============================================================
+// 3. SUBSCRIBE + PUBLISH
+// ============================================================
+
+rule C_SendSubscribe:
+    [ C_Connected(cid), Fr(~topic) ]
+  --[ ClientSubscribes(cid, ~topic) ]->
+    [ TLS_Out(cid, <'subscribe', cid, ~topic>) ]
+
+// IR: authorizeSubscribe action fact → subscribe_topic
+rule B_HandleSubscribe:
+    [ TLS_In(cid, <'subscribe', cid, topic>) ]
+  --[ AuthorizeSubscribe(cid, topic),     // IR: authorizeSubscribe callback
+      SubscriptionCreated(cid, topic)      // IR: subscribe_topic event
+    ]->
+    [ B_Subscription(cid, topic),
+      TLS_Out(cid, <'suback', cid, topic>) ]
+
+rule C_SendPublish:
+    [ C_Connected(cid), Fr(~topic), Fr(~payload) ]
+  --[ ClientPublishes(cid, ~topic, ~payload) ]->
+    [ TLS_Out(cid, <'publish', cid, ~topic, ~payload>) ]
+
+// IR: authorizePublish action fact → publish_message
+rule B_HandlePublish:
+    [ TLS_In(cid, <'publish', cid, topic, payload>) ]
+  --[ AuthorizePublish(cid, topic),       // IR: authorizePublish callback
+      MessageDelivered(cid, topic, payload)  // IR: publish_message event
+    ]->
+    [ Out(<'message', topic, payload>) ]
+
+// ============================================================
+// 4. DISCONNECT (rc_04, rc_05)
+// ============================================================
+
+rule C_SendDisconnect:
+    [ C_Connected(cid) ]
+  --[ ClientRequestsDisconnect(cid) ]->
+    [ TLS_Out(cid, <'disconnect', cid>) ]
+
+// rc_05: recv_disconnect → disconnect_client(clean) → WillCancelled
+rule B_HandleCleanDisconnect:
+    [ TLS_In(cid, <'disconnect', cid>),
+      B_Session(cid, willTopic, willPayload) ]
+  --[ ClientDisconnected(cid),
+      WillCancelled(cid, willTopic, willPayload) ]->
+    []
+
+// rc_04: unclean disconnect → publish_will → WillPublished
+rule B_HandleUncleanDisconnect:
+    [ B_Session(cid, willTopic, willPayload) ]
+  --[ WillPublished(cid, willTopic, willPayload)  // IR: publish_will
+    ]->
+    []
+
+// ============================================================
+// 5. SESSION TAKEOVER (rc_03 — vulnerable receive)
+// ============================================================
+
+rule B_HandleTakeover:
+    [ TLS_In(cid, <'connect', cid, newWillTopic, newWillPayload>),
+      B_Session(cid, oldWillTopic, oldWillPayload) ]
+  --[ SessionReplaced(cid),                        // IR: takeover_session
+      WillRegistered(cid, newWillTopic, newWillPayload),
+      WillPublished(cid, oldWillTopic, oldWillPayload),  // IR: publish_will
+      DisconnectClient(cid)                        // IR: disconnect_client(unclean)
+    ]->
+    [ B_Session(cid, newWillTopic, newWillPayload),
+      TLS_Out(cid, <'connack', cid>) ]
+
+// ============================================================
+// 6. ADVERSARY
+// ============================================================
+
+rule A_ImpersonateViaBroadcast:
+    [ In(cid) ]
+  --[ AdversaryUsesPublishedID(cid) ]->
+    [ TLS_Out(cid, <'connect', cid, 'evil_will_topic', 'evil_will_payload'>) ]
+
+rule A_ImpersonateViaPrediction:
+    [ In(<uuid, counter>) ]
+  --[ AdversaryPredictsID(<uuid, next(counter)>) ]->
+    [ TLS_Out(<uuid, next(counter)>,
+        <'connect', <uuid, next(counter)>, 'evil_will', 'evil_payload'>) ]
+
+rule A_ImpersonateViaBackward:
+    [ In(<uuid, counter>) ]
+  --[ AdversaryBackwardInfers(<uuid, prev(counter)>) ]->
+    [ TLS_Out(<uuid, prev(counter)>,
+        <'connect', <uuid, prev(counter)>, 'evil_will', 'evil_payload'>) ]
+
+// ============================================================
+// 7. SECURITY LEMMAS
+// ============================================================
+
+lemma each_cid_one_session:
+  "All cid #i #j.
+    SessionCreated(cid) @ #i
+    & SessionCreated(cid) @ #j
+    ==>
+    #i = #j
+    | (Ex topic payload #k. WillPublished(cid, topic, payload) @ #k & #i < #k & #k < #j)"
+
+lemma will_only_on_disconnect:
+  "All cid topic payload #i.
+    WillPublished(cid, topic, payload) @ #i
+    ==>
+    (Ex #j. WillRegistered(cid, topic, payload) @ #j & #j < #i)"
+
+lemma id_knowledge_not_session_control:
+  "All cid #i #j.
+    ClientIDPublished(cid) @ #i
+    & SessionReplaced(cid) @ #j
+    & #i < #j
+    ==>
+    (Ex #k. ClientDisconnected(cid) @ #k & #i < #k & #k < #j)"
+
+lemma auto_id_not_predictable:
+  "All cid #i #j.
+    AdversaryPredictsID(cid) @ #i
+    & SessionCreated(cid) @ #j
+    & #i < #j
+    ==>
+    (Ex #k. AutoIDAssigned(cid) @ #k & #k < #i)"
+
+lemma clean_disconnect_cancels_will:
+  "All cid topic payload #i.
+    ClientDisconnected(cid) @ #i
+    & WillRegistered(cid, topic, payload) @ #i
+    ==>
+    (Ex #j. WillCancelled(cid, topic, payload) @ #j & #i = #j)"
+
+lemma auto_id_not_backward_inferable:
+  "All cid #i #j.
+    AdversaryBackwardInfers(cid) @ #i
+    & SessionReplaced(cid) @ #j
+    & #i < #j
+    ==> F"
+
+// ============================================================
+// 8. SANITY
+// ============================================================
+
+lemma exists_connect_and_publish:
+  exists-trace
+  "Ex cid topic payload #i #j.
+    SessionCreated(cid) @ #i
+    & ClientPublishes(cid, topic, payload) @ #j
+    & #i < #j"
+
+lemma exists_will_lifecycle:
+  exists-trace
+  "Ex cid topic payload #i #j.
+    WillRegistered(cid, topic, payload) @ #i
+    & WillPublished(cid, topic, payload) @ #j
+    & #i < #j"
+
+lemma exists_clean_will_cancel:
+  exists-trace
+  "Ex cid topic payload #i #j.
+    WillRegistered(cid, topic, payload) @ #i
+    & WillCancelled(cid, topic, payload) @ #j
+    & #i < #j"
+
+end

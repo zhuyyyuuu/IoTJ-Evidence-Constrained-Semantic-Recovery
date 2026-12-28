@@ -1,0 +1,823 @@
+{
+  "$comment": "Extracted from prompts/G3_pipeline_prompt.md. These are JSON output templates from the stage prompt, not a complete JSON Schema validation suite; the pipeline prompt remains authoritative.",
+  "stages": {
+    "run_config": {
+      "stage": "run_config",
+      "repo_root": "",
+      "created_output_dir": "analysis_output",
+      "ignored_paths": [],
+      "included_special_paths": [],
+      "global_keywords": [
+        "state",
+        "session",
+        "connect",
+        "disconnect",
+        "send",
+        "recv",
+        "receive",
+        "dispatch",
+        "handler",
+        "parse",
+        "packet",
+        "message",
+        "reply",
+        "queue",
+        "enqueue",
+        "flush",
+        "timeout",
+        "timer",
+        "retry",
+        "retransmit",
+        "callback",
+        "auth",
+        "acl",
+        "authorize",
+        "authorization",
+        "verify",
+        "owner",
+        "ownership",
+        "principal",
+        "identity",
+        "client_id",
+        "certificate",
+        "subject",
+        "CN",
+        "will",
+        "pending",
+        "cancel",
+        "rollback",
+        "restore",
+        "reserved",
+        "auto",
+        "assigned",
+        "error",
+        "failure",
+        "success",
+        "cleanup"
+      ],
+      "output_files": [
+        "analysis_output/01_role_file_discovery.json",
+        "analysis_output/02_state_inventory.json",
+        "analysis_output/03_message_event_inventory.json",
+        "analysis_output/04_condition_slices.json",
+        "analysis_output/05_state_mutation_slices.json",
+        "analysis_output/06_receive_driven_single_steps.json",
+        "analysis_output/07_send_single_steps.json",
+        "analysis_output/08_internal_event_single_steps.json",
+        "analysis_output/09_error_abnormal_single_steps.json",
+        "analysis_output/10_single_step_coupling_closure.json",
+        "analysis_output/11_completeness_backtracking.json",
+        "analysis_output/11_5_candidate_validation.json",
+        "analysis_output/12_vulnerability_paths.json",
+        "analysis_output/13_tamarin_ir_contract.json",
+        "analysis_output/index.json"
+      ],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "role_file_discovery": {
+      "stage": "role_file_discovery",
+      "role_detection": {
+        "role_structure": "",
+        "roles": [
+          {
+            "role_name": "",
+            "role_kind": "client|server|broker|initiator|responder|requester|peer|shared|unknown",
+            "role_variables": [],
+            "role_entrypoints": [],
+            "evidence": [],
+            "confidence": "high|medium|low"
+          }
+        ],
+        "recommended_extraction_mode": "client_server_aware|peer_aware|role_neutral_aware|unknown_conservative"
+      },
+      "file_discovery": {
+        "files": [
+          {
+            "path": "",
+            "category": "state_def|message_def|dispatcher|receive_handler|send_builder|send_api|transition|authentication|authorization|acl|owner_check|identity_binding|key_management|error_handling|internal_event|timer|retry|queue|cleanup|rollback|bridge|test_or_poc|unknown",
+            "role_scope": "client|server|broker|initiator|responder|requester|peer|shared|unknown",
+            "important_symbols": [],
+            "relevance_reason": "",
+            "evidence": [],
+            "confidence": "high|medium|low"
+          }
+        ]
+      },
+      "search_keywords_used": [],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "state_inventory": {
+      "stage": "state_inventory",
+      "state_variables": [
+        {
+          "state_variable_id": "",
+          "name": "",
+          "type": "",
+          "role_scope": "client|server|broker|peer|shared|unknown",
+          "state_machine_scope": "main|session|authentication|authorization|acl|owner|identity_binding|key_exchange|channel|request|packet|qos|inflight|subscription|retained|will|timer|retry|queue|cache|callback|cleanup|rollback|unknown",
+          "defined_in": "",
+          "used_in": [],
+          "possible_values": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "states": [
+        {
+          "state_id": "",
+          "state_name": "",
+          "role_scope": "client|server|broker|peer|shared|unknown",
+          "state_machine_scope": "main|session|authentication|authorization|acl|owner|identity_binding|key_exchange|channel|request|packet|qos|inflight|subscription|retained|will|timer|retry|queue|cache|callback|cleanup|rollback|error|temporary|compound|unknown",
+          "state_kind": "connection|session|handshake|authentication|authorization|owner|identity|key|application|qos|subscription|retained|will|timer|retry|queue|error|cache|callback|rollback|compound|unknown",
+          "represented_by": {
+            "variable": "",
+            "value": "",
+            "compound_conditions": []
+          },
+          "defined_in": "",
+          "observed_setters": [],
+          "observed_guards": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "compound_states": [],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "message_event_inventory": {
+      "stage": "message_event_inventory",
+      "messages_or_events": [
+        {
+          "event_id": "",
+          "name": "",
+          "event_kind": "request|response|success|failure|alert|notify|payload|extension|property|field|flag|command|frame|record|packet|api_event|callback_event|timer_event|timeout_event|retry_event|queue_event|cleanup_event|rollback_event|restore_event|socket_error|return_code|reason_code|auth_result|acl_result|owner_result|verification_result|unknown",
+          "carrier": "message_type|payload|field|flag|property|extension|return_code|reason_code|exception|callback|api_call|timer|queue|socket|unknown",
+          "numeric_or_symbolic_value": "",
+          "role_direction_semantics": {
+            "client_send_allowed": "true|false|unknown",
+            "client_recv_allowed": "true|false|unknown",
+            "server_send_allowed": "true|false|unknown",
+            "server_recv_allowed": "true|false|unknown",
+            "broker_send_allowed": "true|false|unknown",
+            "broker_recv_allowed": "true|false|unknown",
+            "peer_send_allowed": "true|false|unknown",
+            "peer_recv_allowed": "true|false|unknown"
+          },
+          "security_sensitivity": "none|auth_success|auth_failure|acl_accept|acl_reject|owner_accept|owner_reject|key_install|finished|accept|established|subscribe|deliver|session_resume|session_reassociate|will_set|will_cancel|will_publish|retained_delivery|error|disconnect|timeout|cleanup|rollback|unknown",
+          "defined_in": "",
+          "handled_in": [],
+          "built_or_sent_in": [],
+          "payload_or_field_constraints": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "aliases": [],
+      "ambiguous_events": [],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "condition_slices": {
+      "stage": "condition_slices",
+      "conditions": [
+        {
+          "condition_id": "",
+          "role": "",
+          "function": "",
+          "condition_raw": "",
+          "condition_normalized": "",
+          "condition_kind": "state_guard|role_guard|direction_guard|message_type_guard|field_guard|flag_guard|property_guard|auth_guard|acl_guard|owner_guard|reserved_value_guard|protocol_version_guard|compile_flag_guard|runtime_config_guard|credential_guard|signature_guard|transcript_guard|key_confirmation_guard|qos_guard|packet_id_guard|inflight_guard|session_guard|timer_guard|timeout_guard|retry_guard|queue_guard|cleanup_guard|rollback_guard|error_guard|resource_guard|null_guard|bounds_guard|length_guard|unknown",
+          "branch_true_effect": {
+            "allowed_actions": [],
+            "possible_state_mutations": [],
+            "possible_sends": [],
+            "possible_errors": [],
+            "continues": "true|false|unknown"
+          },
+          "branch_false_effect": {
+            "error_action": "abort|disconnect|reject|ignore|return_error|continue|stay|cleanup|rollback|unknown",
+            "possible_state_mutations": [],
+            "possible_sends": [],
+            "continues": "true|false|unknown"
+          },
+          "security_gate": {
+            "is_security_gate": "true|false|unknown",
+            "gate_kind": "auth|acl|owner_check|input_validation|reserved_prefix|protocol_version|compile_flag|runtime_config|resource_limit|unknown",
+            "guards_sensitive_effects": [],
+            "does_not_guard_sensitive_effects": [],
+            "security_property_guarded": "authentication|authorization|session_integrity|will_integrity|client_id_ownership|message_integrity|availability|unknown"
+          },
+          "source_order": {
+            "function": "",
+            "appears_before_conditions": [],
+            "appears_after_conditions": [],
+            "appears_before_mutations": [],
+            "appears_after_mutations": [],
+            "dominates_mutations": [],
+            "dominates_sends": [],
+            "dominates_errors": [],
+            "does_not_dominate_mutations": []
+          },
+          "data_dependencies": [],
+          "related_states": [],
+          "related_messages_or_events": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "state_mutation_slices": {
+      "stage": "state_mutation_slices",
+      "mutations": [
+        {
+          "mutation_id": "",
+          "role": "",
+          "mutation_target": "",
+          "old_state_or_value": "unknown",
+          "new_state_or_value": "",
+          "mutation_kind": "assignment|setter_call|bit_flag_set|bit_flag_clear|struct_insert|struct_delete|list_insert|list_delete|queue_enqueue|queue_dequeue|queue_flush|cache_update|session_create|session_delete|session_retain|session_expire|session_reassociate|subscription_add|subscription_delete|subscription_reassociate|inflight_add|inflight_delete|inflight_update|retained_update|will_set|will_cancel|will_publish|will_delete|key_install|key_delete|auth_update|acl_update|owner_update|cleanup|rollback|restore|destroy|implicit|unknown",
+          "trigger_context": {
+            "trigger_kind": "recv|send|internal|error|callback|timer|timeout|retry|api_call|cleanup|unknown",
+            "trigger_message_or_event": "",
+            "trigger_function": ""
+          },
+          "mutation_phase": "pre_parse|post_parse|pre_auth|post_auth|pre_acl|post_acl|pre_owner_check|post_owner_check|pre_accept|post_accept|pre_reject|post_reject|error_path|cleanup|unknown",
+          "security_gate_status": {
+            "auth_checked_before": "true|false|unknown",
+            "acl_checked_before": "true|false|unknown",
+            "owner_checked_before": "true|false|unknown",
+            "input_validated_before": "true|false|unknown",
+            "reserved_value_checked_before": "true|false|unknown",
+            "protocol_version_checked_before": "true|false|unknown"
+          },
+          "rollback_on_failure": {
+            "auth_failure": "yes|no|unknown",
+            "acl_failure": "yes|no|unknown",
+            "owner_check_failure": "yes|no|unknown",
+            "parse_failure": "yes|no|unknown",
+            "protocol_version_failure": "yes|no|unknown",
+            "evidence": []
+          },
+          "required_condition_refs": [],
+          "failed_condition_refs": [],
+          "actions_before_mutation": [],
+          "actions_after_mutation": [],
+          "security_meaning": "authenticated|authorization_changed|session_created|session_deleted|session_retained|session_expired|session_reassociated|client_id_assigned|client_id_rejected|subscribed|unsubscribed|subscription_reassociated|inflight_added|inflight_removed|message_delivered|will_registered|will_cancelled|will_published|retained_message_updated|connection_closed|error_state|none|unknown",
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "side_effects": [
+        {
+          "side_effect_id": "",
+          "role": "",
+          "effect_kind": "send|enqueue|dequeue|flush|close_socket|open_socket|log|callback_call|callback_return|free|alloc|destroy|cleanup|timer_arm|timer_cancel|timer_check|rollback|restore|unknown",
+          "effect_target": "",
+          "effect_phase": "pre_auth|post_auth|pre_acl|post_acl|pre_owner_check|post_owner_check|pre_reject|post_reject|cleanup|unknown",
+          "trigger_context": {},
+          "required_condition_refs": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "receive_driven_single_steps": {
+      "stage": "receive_driven_single_steps",
+      "single_steps": [
+        {
+          "single_step_id": "",
+          "step_kind": "receive",
+          "role": "",
+          "source_state": "",
+          "trigger": {
+            "trigger_kind": "network_receive|callback_event|internal_receive|unknown",
+            "trigger_message_or_event": "",
+            "adversary_control": "network|malicious_peer|malicious_client|malicious_broker|local_api|internal|unknown"
+          },
+          "dispatcher_path": [],
+          "handler": {
+            "file": "",
+            "function": "",
+            "symbol": "",
+            "snippet": ""
+          },
+          "direction_consistency": "expected|unexpected|role_forbidden|ambiguous|unknown",
+          "condition_chain": [],
+          "parser_checks": [],
+          "verification_chain": [],
+          "state_mutation_chain": [],
+          "emitted_messages": [],
+          "side_effect_refs": [],
+          "error_branches": [],
+          "next_state": "",
+          "security_tags": [],
+          "suspicion_tags": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "coverage": {
+        "roles_checked": [],
+        "states_checked": [],
+        "messages_checked": [],
+        "unchecked_pairs": []
+      },
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "send_single_steps": {
+      "stage": "send_single_steps",
+      "single_steps": [
+        {
+          "single_step_id": "",
+          "step_kind": "send",
+          "role": "",
+          "source_state": "",
+          "trigger": {
+            "trigger_kind": "api_call|internal_event|after_receive|after_verification|error_response|callback|timer_or_retry|queue_flush|bridge_event|reconnect|disconnect|unknown",
+            "trigger_message_or_event": "",
+            "adversary_control": "local_api|malicious_peer|timer|internal|unknown"
+          },
+          "related_receive_step_ref": "",
+          "emitted_message": "",
+          "message_carrier": "message_type|payload|field|flag|property|extension|return_code|reason_code|unknown",
+          "condition_chain": [],
+          "required_prior_events": [],
+          "message_builder": {},
+          "send_function": {},
+          "queue_or_flush_function": {},
+          "actions_before_send": [],
+          "actions_after_send": [],
+          "state_mutation_chain": [],
+          "side_effect_refs": [],
+          "next_state": "",
+          "security_tags": [],
+          "suspicion_tags": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "unknown_send_sites": [],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "internal_event_single_steps": {
+      "stage": "internal_event_single_steps",
+      "single_steps": [
+        {
+          "single_step_id": "",
+          "step_kind": "internal|timer|timeout|retry|callback|api|queue|cleanup|rollback|restore|socket_error",
+          "role": "",
+          "source_state": "",
+          "trigger": {
+            "trigger_kind": "timeout|timer|retry|retransmission|scheduled_task|callback_return|api_call|queue_event|queue_flush|cache_hit|session_resumption|session_expiry|session_orphan|session_reassociate|subscription_reassociate|will_delay|will_cancel|will_publish|cleanup|rollback|restore|delete|disconnect|reconnect|rekey|reauth|child_completion|background_task|socket_error|unknown",
+            "trigger_message_or_event": "",
+            "adversary_control": "timer|local_api|malicious_peer|network_disconnect|internal|unknown"
+          },
+          "timer_or_event_source": {
+            "timer_variable": "",
+            "deadline_variable": "",
+            "last_activity_variable": "",
+            "scheduled_in": {},
+            "checked_in": {},
+            "cancelled_in": {}
+          },
+          "condition_chain": [],
+          "state_mutation_chain": [],
+          "emitted_messages": [],
+          "cleanup_effects": [],
+          "side_effect_refs": [],
+          "next_state": "",
+          "security_tags": [],
+          "suspicion_tags": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "error_abnormal_single_steps": {
+      "stage": "error_abnormal_single_steps",
+      "single_steps": [
+        {
+          "single_step_id": "",
+          "step_kind": "error|abnormal",
+          "role": "",
+          "source_state": "",
+          "related_message_or_event": "",
+          "trigger": {
+            "trigger_kind": "parse_error|malformed_message|invalid_message|invalid_state|invalid_direction|auth_failure|acl_failure|owner_check_failure|credential_failure|signature_failure|transcript_failure|key_confirmation_failure|version_error|unsupported_algorithm|invalid_payload|timeout|return_code_error|exception|socket_error|resource_limit|cleanup_failure|rollback_failure|unexpected_callback_result|unknown",
+            "trigger_message_or_event": "",
+            "adversary_control": "network|malicious_peer|local_api|timer|internal|unknown"
+          },
+          "trigger_phase": "parse|dispatch|state_guard|validation|authentication|authorization|owner_check|key_exchange|application|timer|retry|cleanup|rollback|unknown",
+          "condition_chain": [],
+          "pre_error_mutations": [],
+          "pre_error_side_effects": [],
+          "error_action": "abort|disconnect|send_error|ignore|retry|rollback|continue|stay|destroy|delete_session|cleanup|unknown",
+          "emitted_messages": [],
+          "continues_after_error": "true|false|unknown",
+          "state_mutation_chain": [],
+          "rollback_attempts": [],
+          "cleanup_attempts": [],
+          "failure_after_sensitive_mutation": "true|false|unknown",
+          "residual_sensitive_state_change": "none|will_cancelled|session_reassociated|subscription_moved|auth_state_changed|acl_state_changed|queue_modified|inflight_modified|retained_modified|unknown",
+          "next_state": "",
+          "residual_security_state": {
+            "auth_state_retained": "true|false|unknown",
+            "key_state_retained": "true|false|unknown",
+            "session_cache_retained": "true|false|unknown",
+            "partial_state_retained": "true|false|unknown",
+            "queue_state_retained": "true|false|unknown",
+            "inflight_state_retained": "true|false|unknown",
+            "will_state_modified": "true|false|unknown",
+            "subscription_state_modified": "true|false|unknown"
+          },
+          "security_tags": [],
+          "suspicion_tags": [],
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "single_step_coupling_closure": {
+      "stage": "single_step_coupling_closure",
+      "send_receive_pairs": [],
+      "receive_then_send_links": [],
+      "internal_to_send_links": [],
+      "error_to_send_links": [],
+      "orphan_receives": [],
+      "orphan_sends": [],
+      "adversary_injectable_receives": [],
+      "closure_gaps": [
+        {
+          "gap_id": "",
+          "gap_type": "",
+          "observed_in": "",
+          "missing_entity": "",
+          "why_it_matters": "",
+          "suggested_source_search": [],
+          "required_followup_stage": "02|03|04|05|06|07|08|09|unknown",
+          "confidence": "high|medium|low"
+        }
+      ],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "completeness_backtracking": {
+      "stage": "completeness_backtracking",
+      "summary": {
+        "total_gaps": 0,
+        "critical_gaps": 0,
+        "noncritical_gaps": 0,
+        "evidence_quality": "high|medium|low"
+      },
+      "gaps": [
+        {
+          "gap_id": "",
+          "gap_type": "message_used_but_not_defined|state_used_but_not_defined|condition_ref_missing|mutation_ref_missing|send_site_missing|receive_handler_missing|internal_event_missing|error_path_missing|security_event_without_check|security_order_unknown|rollback_unknown|blocking_guard_unknown|compile_flag_unknown|runtime_config_unknown|protocol_version_unknown|weak_evidence|unknown",
+          "observed_in": "",
+          "missing_entity": "",
+          "why_it_matters": "",
+          "suggested_source_search": [],
+          "required_followup_stage": "02|03|04|05|06|07|08|09|10|unknown",
+          "severity": "critical|major|minor",
+          "confidence": "high|medium|low"
+        }
+      ],
+      "backtracking_tasks": [
+        {
+          "task_id": "",
+          "target_stage": "02|03|04|05|06|07|08|09|10",
+          "target_files": [],
+          "search_terms": [],
+          "expected_output_patch": "append_states|append_messages_or_events|append_conditions|append_mutations|append_receive_steps|append_send_steps|append_internal_steps|append_error_steps|append_coupling_links",
+          "reason": ""
+        }
+      ],
+      "ready_for_vulnerability_extraction": "true|false",
+      "ready_for_next_stage": "true|false",
+      "unresolved_items": []
+    },
+    "candidate_validation": {
+      "stage": "candidate_validation",
+      "validated_candidates": [
+        {
+          "candidate_id": "",
+          "source_refs": [],
+          "candidate_seed": "missing_guard|wrong_guard|missing_acl_check|pre_auth_state_mutation|pre_acl_state_mutation|pre_owner_check_state_mutation|security_check_after_sensitive_mutation|state_mutation_before_reject|missing_rollback_after_auth_failure|missing_rollback_after_acl_failure|missing_rollback_after_owner_check_failure|sensitive_cancel_before_owner_check|sensitive_cancel_before_auth|blocked_by_prior_guard|blocked_by_reserved_value_guard|blocked_by_protocol_version_guard|blocked_by_compile_flag|blocked_by_runtime_config|guard_order_mismatch|authorization_check_not_dominating_effect|auth_check_not_dominating_effect|owner_check_not_dominating_effect|error_after_sensitive_mutation|residual_sensitive_state_after_reject|unreachable_candidate|unknown",
+          "sensitive_effect": "",
+          "adversary_controlled_inputs": [],
+          "validation_status": "confirmed|mitigated|unconfirmed|needs_backtracking",
+          "ordering_analysis": {
+            "sensitive_effect_phase": "pre_auth|post_auth|pre_acl|post_acl|pre_owner_check|post_owner_check|pre_accept|post_accept|pre_reject|post_reject|error_path|unknown",
+            "auth_check_before_effect": "true|false|unknown",
+            "acl_check_before_effect": "true|false|unknown",
+            "owner_check_before_effect": "true|false|unknown",
+            "input_validation_before_effect": "true|false|unknown",
+            "reserved_value_check_before_effect": "true|false|unknown",
+            "effect_before_reject": "true|false|unknown"
+          },
+          "negative_evidence_search": {
+            "searched_for": [
+              "prior input validation",
+              "reserved value guard",
+              "auth check before effect",
+              "ACL check before effect",
+              "owner check before effect",
+              "rollback after failure",
+              "blocking reject path",
+              "compile flag guard",
+              "runtime config guard",
+              "protocol version guard"
+            ],
+            "blocking_guard_found": "true|false|unknown",
+            "blocking_guard_refs": [],
+            "rollback_found": "true|false|unknown",
+            "rollback_refs": [],
+            "cleanup_neutralizes_effect": "true|false|unknown",
+            "why_blocked_or_not_blocked": ""
+          },
+          "reachability": {
+            "dangerous_effect_reachable": "true|false|unknown",
+            "blocked_before_effect": "true|false|unknown",
+            "effect_occurs_even_if_rejected": "true|false|unknown",
+            "requires_compile_flags": [],
+            "requires_runtime_config": [],
+            "requires_protocol_version": []
+          },
+          "judgment": "",
+          "evidence": [],
+          "backtracking_tasks": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "mitigated_candidates": [
+        {
+          "candidate_id": "",
+          "mitigation_kind": "blocked_by_prior_guard|blocked_by_reserved_value_guard|blocked_by_protocol_version_guard|blocked_by_compile_flag|blocked_by_runtime_config|rolled_back_on_failure|cleanup_neutralizes_effect|unreachable|unknown",
+          "blocking_refs": [],
+          "why_not_a_confirmed_vulnerability": "",
+          "evidence": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "confirmed_candidate_refs": [],
+      "needs_backtracking_refs": [],
+      "ready_for_vulnerability_extraction": "true|false",
+      "ready_for_next_stage": "true|false",
+      "unresolved_items": []
+    },
+    "vulnerability_paths_only": {
+      "stage": "vulnerability_paths_only",
+      "vulnerability_paths": [
+        {
+          "vuln_path_id": "",
+          "candidate_ref": "",
+          "candidate_status": "confirmed|unconfirmed",
+          "path_kind": "missing_guard|wrong_guard|unexpected_message_allowed|wrong_role_message_accepted|accept_before_verify|authenticated_without_credential_check|established_without_key_confirmation|missing_transcript_check|missing_direction_check|missing_state_guard|missing_acl_check|error_then_continue|state_confusion|session_state_confusion|qos_state_confusion|resumption_auth_gap|key_installed_without_confirmation|adversary_injectable_receive|timeout_leaves_sensitive_state|retry_replays_sensitive_message|cleanup_incomplete|orphan_receive_sensitive|orphan_send_sensitive|pre_auth_state_mutation|pre_acl_state_mutation|pre_owner_check_state_mutation|security_check_after_sensitive_mutation|state_mutation_before_reject|missing_rollback_after_auth_failure|missing_rollback_after_acl_failure|missing_rollback_after_owner_check_failure|sensitive_cancel_before_owner_check|sensitive_cancel_before_auth|guard_order_mismatch|authorization_check_not_dominating_effect|auth_check_not_dominating_effect|owner_check_not_dominating_effect|error_after_sensitive_mutation|residual_sensitive_state_after_reject|unknown",
+          "seed_step": "",
+          "path_length": 1,
+          "steps": [],
+          "entry": {
+            "trigger_kind": "recv|send|internal|error|callback|timer|timeout|api_call|cleanup|unknown",
+            "trigger_message_or_event": "",
+            "adversary_control": "network_input|malicious_peer|malicious_client|malicious_broker|local_api|timer|network_disconnect|unknown"
+          },
+          "condition_chain": [],
+          "state_mutation_chain": [],
+          "dangerous_effect": {
+            "effect_kind": "enter_sensitive_state|send_sensitive_message|deliver_message|install_key|retain_session|continue_after_error|double_process|resource_leak|publish_will|cancel_will|suppress_will|retained_delivery|session_reassociate|subscription_reassociate|unknown",
+            "effect_state": "",
+            "effect_message": ""
+          },
+          "ordering_properties": {
+            "order_sensitive": "true|false|unknown",
+            "sensitive_effect_phase": "pre_auth|post_auth|pre_acl|post_acl|pre_owner_check|post_owner_check|pre_reject|post_reject|error_path|unknown",
+            "effect_before_reject": "true|false|unknown",
+            "auth_check_before_effect": "true|false|unknown",
+            "acl_check_before_effect": "true|false|unknown",
+            "owner_check_before_effect": "true|false|unknown",
+            "rollback_after_failure": "true|false|unknown"
+          },
+          "missing_or_inadequate_checks": [],
+          "negative_evidence_result": {
+            "blocking_guard_found": "true|false|unknown",
+            "blocking_guard_refs": [],
+            "why_not_blocked": ""
+          },
+          "reachability_assumptions": {
+            "requires_compile_flags": [],
+            "requires_runtime_config": [],
+            "requires_protocol_version": [],
+            "notes": ""
+          },
+          "suspicious_functions": [],
+          "security_property_at_risk": "authentication|secrecy|agreement|injective_agreement|authorization|session_integrity|client_id_ownership|will_integrity|key_consistency|replay_protection|downgrade_protection|availability|unknown",
+          "evidence_refs": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "mitigated_candidates": [],
+      "not_expanded_branches": [],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "tamarin_ir_contract": {
+      "stage": "tamarin_ir_contract",
+      "do_not_generate_spthy": true,
+      "fact_candidates": [
+        {
+          "fact_name": "",
+          "arity": 0,
+          "parameters": [],
+          "fact_kind": "state|session|role|message|queue|inflight|timer|auth|acl|owner|identity|key|subscription|retained|will|persistent|linear|event_only|unknown",
+          "meaning": "",
+          "source_refs": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "action_event_candidates": [
+        {
+          "event_name": "",
+          "event_kind": "send|recv|verify|accept|commit|derive_key|install_key|authorize|owner_check|deliver|subscribe|retain|will_set|will_cancel|will_publish|error|abort|reject|timeout|retry|cleanup|rollback|resume|unknown",
+          "parameters": [],
+          "meaning": "",
+          "source_refs": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "rule_contracts": [
+        {
+          "contract_id": "",
+          "rule_kind": "honest_send|honest_receive|internal|timer|timeout|retry|error|cleanup|vulnerable_receive|vulnerable_internal|vulnerable_error|blocked_candidate|unknown",
+          "role": "",
+          "source_state": "",
+          "trigger": "",
+          "consumes_facts": [],
+          "requires_inputs": [],
+          "requires_conditions": [],
+          "emits_action_events": [],
+          "produces_facts": [],
+          "ordering_constraints": [],
+          "pre_auth_effects": [],
+          "pre_acl_effects": [],
+          "pre_owner_check_effects": [],
+          "post_failure_residual_facts": [],
+          "rollback_absent_or_unknown": "true|false|unknown",
+          "source_single_step_refs": [],
+          "source_vuln_path_refs": [],
+          "source_candidate_validation_refs": [],
+          "unsafe_reason": "",
+          "must_not_render_as_spthy": true,
+          "confidence": "high|medium|low"
+        }
+      ],
+      "lemma_intents": [
+        {
+          "lemma_name": "",
+          "property_kind": "authentication|secrecy|agreement|injective_agreement|authorization|session_integrity|client_id_ownership|will_integrity|pre_auth_safety|rollback_safety|transcript_agreement|downgrade_protection|key_consistency|replay_protection|availability",
+          "informal_statement": "",
+          "based_on_action_facts": [],
+          "attack_condition": "",
+          "expected_result_on_extracted_vulnerable_model": "counterexample_expected|holds_expected|blocked_path_expected|unknown",
+          "source_vuln_path_refs": [],
+          "source_candidate_validation_refs": [],
+          "confidence": "high|medium|low"
+        }
+      ],
+      "source_mapping": [],
+      "unresolved_modeling_questions": [],
+      "ready_for_next_stage": true,
+      "unresolved_items": []
+    },
+    "index": {
+      "stage": "index",
+      "files": [
+        {
+          "path": "analysis_output/00_run_config.json",
+          "stage": "run_config",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/01_role_file_discovery.json",
+          "stage": "role_file_discovery",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/02_state_inventory.json",
+          "stage": "state_inventory",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/03_message_event_inventory.json",
+          "stage": "message_event_inventory",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/04_condition_slices.json",
+          "stage": "condition_slices",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/05_state_mutation_slices.json",
+          "stage": "state_mutation_slices",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/06_receive_driven_single_steps.json",
+          "stage": "receive_driven_single_steps",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/07_send_single_steps.json",
+          "stage": "send_single_steps",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/08_internal_event_single_steps.json",
+          "stage": "internal_event_single_steps",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/09_error_abnormal_single_steps.json",
+          "stage": "error_abnormal_single_steps",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/10_single_step_coupling_closure.json",
+          "stage": "single_step_coupling_closure",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/11_completeness_backtracking.json",
+          "stage": "completeness_backtracking",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/11_5_candidate_validation.json",
+          "stage": "candidate_validation",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/12_vulnerability_paths.json",
+          "stage": "vulnerability_paths_only",
+          "summary": ""
+        },
+        {
+          "path": "analysis_output/13_tamarin_ir_contract.json",
+          "stage": "tamarin_ir_contract",
+          "summary": ""
+        }
+      ],
+      "critical_findings": [],
+      "mitigated_candidates": [],
+      "critical_gaps": [],
+      "recommended_human_review_order": [
+        "analysis_output/11_5_candidate_validation.json",
+        "analysis_output/12_vulnerability_paths.json",
+        "analysis_output/13_tamarin_ir_contract.json",
+        "analysis_output/09_error_abnormal_single_steps.json",
+        "analysis_output/05_state_mutation_slices.json",
+        "analysis_output/04_condition_slices.json",
+        "analysis_output/11_completeness_backtracking.json",
+        "analysis_output/10_single_step_coupling_closure.json"
+      ]
+    }
+  },
+  "stage_11_5_addendum_fields": {
+    "qos_stage_affected": "PUBREL|PUBCOMP|RETRY|none",
+    "acl_check_in_stage": "boolean",
+    "acl_check_location": "string; 'none' if no ACL check",
+    "requires_runtime_acl_change": "boolean",
+    "cross_broker_pattern": "boolean"
+  },
+  "output_files": {
+    "run_config": "00_run_config.json",
+    "role_file_discovery": "01_role_file_discovery.json",
+    "state_inventory": "02_state_inventory.json",
+    "message_event_inventory": "03_message_event_inventory.json",
+    "condition_slices": "04_condition_slices.json",
+    "state_mutation_slices": "05_state_mutation_slices.json",
+    "receive_driven_single_steps": "06_receive_driven_single_steps.json",
+    "send_single_steps": "07_send_single_steps.json",
+    "internal_event_single_steps": "08_internal_event_single_steps.json",
+    "error_abnormal_single_steps": "09_error_abnormal_single_steps.json",
+    "single_step_coupling_closure": "10_single_step_coupling_closure.json",
+    "completeness_backtracking": "11_completeness_backtracking.json",
+    "candidate_validation": "11_5_candidate_validation.json",
+    "vulnerability_paths_only": "12_vulnerability_paths.json",
+    "tamarin_ir_contract": "13_tamarin_ir_contract.json",
+    "index": "index.json"
+  }
+}

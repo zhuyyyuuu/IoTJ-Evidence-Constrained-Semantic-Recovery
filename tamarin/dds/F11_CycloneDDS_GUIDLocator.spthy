@@ -1,0 +1,76 @@
+/*
+ * F11 — CycloneDDS GUID-locator binding freeze (enriched protocol-level model)
+ *
+ * Adds local participant setup, participant join, multicast SPDP, a secure
+ * locator-refresh control path and lease renewal. The vulnerable initial-wins
+ * path remains: later locator updates for the same GUID are ignored.
+ */
+
+theory CycloneDDS_GUIDLocator_Protocol_R1
+begin
+
+rule Setup_Local:
+    [ ]
+  --[ LocalParticipant('local'), PolicyConfig('locator_update', 'should_refresh') ]->
+    [ !Local('local'), !UpdatePolicy('locator_update') ]
+
+rule Participant_Join:
+    [ !Local('local'), Fr(~p) ]
+  --[ ParticipantJoined(~p) ]->
+    [ Participant(~p) ]
+
+rule Initial_SPDP:
+    [ !Local('local'), Participant(p), Fr(~g), Fr(~loc) ]
+  --[ SPDP(~g, ~loc), InitialBinding(~g, ~loc) ]->
+    [ GuidBinding(~g, ~loc) ]
+
+rule Multicast_SPDP:
+    [ Participant(p), Fr(~g), Fr(~loc) ]
+  --[ MulticastSPDP(~g, ~loc) ]->
+    [ ]
+
+rule LocatorUpdateIgnored:
+    [ GuidBinding(g, l_old), Fr(~l_new) ]
+  --[ LocatorUpdate(g, ~l_new), UpdateIgnored(g, ~l_new) ]->
+    [ GuidBinding(g, l_old) ]
+
+// Normal control path: a locator refresh updates the binding.
+rule LocatorUpdate_Secure:
+    [ GuidBinding(g, l_old), Fr(~l_new) ]
+  --[ SecureLocatorUpdate(g, ~l_new) ]->
+    [ GuidBinding(g, ~l_new) ]
+
+rule Resolve:
+    [ GuidBinding(g, l) ]
+  --[ Resolved(g, l) ]->
+    [ ]
+
+rule Lease_Renewal:
+    [ !Local('local') ]
+  --[ LeaseRenewal('local') ]->
+    [ ]
+
+lemma locator_update_effective:
+  "All g l lold #i #j.
+    LocatorUpdate(g, l) @ #i
+    & Resolved(g, lold) @ #j
+    & #i < #j
+    ==> lold = l"
+
+lemma exists_update_ignored:
+  exists-trace
+  "Ex g lnew lold #i #j.
+    LocatorUpdate(g, lnew) @ #i
+    & UpdateIgnored(g, lnew) @ #i
+    & Resolved(g, lold) @ #j
+    & #i < #j"
+
+lemma exists_secure_update:
+  exists-trace
+  "Ex g l #i. SecureLocatorUpdate(g, l) @ #i"
+
+lemma exists_normal_resolution:
+  exists-trace
+  "Ex g l #i. Resolved(g, l) @ #i"
+
+end

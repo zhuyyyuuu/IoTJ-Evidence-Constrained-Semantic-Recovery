@@ -1,0 +1,68 @@
+/*
+ * F8 — NanoMQ ACL_DISCONNECT on a denied SUBSCRIBE (protocol-level working model)
+ *
+ * Adds connection/auth, ACL configuration, allowed/denied subscriptions,
+ * normal publish and ping background behavior. The denied SUBSCRIBE under
+ * deny_action=disconnect still leaves the connection active.
+ */
+
+theory NanoMQ_SubscribeDeny_Protocol_R1
+begin
+
+rule Config:
+    [ ]
+  --[ Config('deny_action', 'disconnect') ]->
+    [ !DenyDisconnect('disconnect') ]
+
+rule Connect_Auth:
+    [ Fr(~cid) ]
+  --[ Connect(~cid), Auth(~cid) ]->
+    [ Connected(~cid), !AuthOK(~cid) ]
+
+rule Subscribe_Allowed:
+    [ Connected(cid), Fr(~topic) ]
+  --[ AclCheck(cid, ~topic, 'sub'), SubCreated(cid, ~topic) ]->
+    [ Connected(cid), SubState(cid, ~topic) ]
+
+rule Subscribe_Denied:
+    [ Connected(cid), !DenyDisconnect('disconnect'), Fr(~topic) ]
+  --[ AclDeniedSubscribe(cid, ~topic),
+      DenyAction('disconnect'),
+      SubRejected(cid, ~topic) ]->
+    [ Connected(cid) ]
+
+rule Publish_Normal:
+    [ Connected(cid), Fr(~topic), Fr(~payload) ]
+  --[ AclCheck(cid, ~topic, 'pub'), PublishMsg(cid, ~topic, ~payload) ]->
+    [ Connected(cid) ]
+
+rule Ping:
+    [ Connected(cid) ]
+  --[ Ping(cid) ]->
+    [ Connected(cid) ]
+
+rule Disconnect:
+    [ Connected(cid) ]
+  --[ Disconnected(cid) ]->
+    [ ]
+
+lemma denied_subscribe_disconnects:
+  "All cid topic #i.
+    AclDeniedSubscribe(cid, topic) @ #i
+    & DenyAction('disconnect') @ #i
+    ==> (Ex #j. Disconnected(cid) @ #j & (#i < #j | #i = #j))"
+
+lemma exists_denied_subscribe:
+  exists-trace
+  "Ex cid topic #i.
+    AclDeniedSubscribe(cid, topic) @ #i
+    & DenyAction('disconnect') @ #i
+    & SubRejected(cid, topic) @ #i"
+
+lemma exists_normal_subscribe:
+  exists-trace
+  "Ex cid topic #i.
+    AclCheck(cid, topic, 'sub') @ #i
+    & SubCreated(cid, topic) @ #i"
+
+end

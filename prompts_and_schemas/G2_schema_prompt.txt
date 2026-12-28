@@ -1,0 +1,36 @@
+Recover security-relevant semantics of this {protocol} implementation ({impl}). You may consult any code you need (cross-function dependencies, callbacks, error paths).
+
+Then output records in four groups (record schema):
+
+1. "states": [{state_id, state_name, role_scope, state_kind,
+   represented_by{variable,value,compound_conditions}, defined_in,
+   evidence[{file,function,symbol,line_start,line_end,snippet,evidence_strength}], confidence}]
+2. "condition_slices": [{cs_id, condition_text, condition_kind
+   (ordinary_guard|security_check), security_kind
+   (authn|authz|ownership|integrity|null), defined_in, evidence[...], confidence}]
+3. "state_mutations": [{sm_id, mutation_text, target_state_id, resource_effect,
+   defined_in, evidence[...], confidence}]
+4. "single_steps": [{step_id, trigger_event, trigger_direction
+   (recv|send|internal|error), role_scope, state_machine_scope, preconditions[],
+   condition_slices[cs_id...], state_mutations[sm_id...], sends[], defined_in,
+   function_name, line_start, line_end, security_relevance, confidence}]
+
+MERGING RULE (important): record related conditions on the same processing
+path as ONE compound condition slice (e.g. the several checks inside one
+message handler form one slice listing its conjuncts), NOT one record per
+individual if-check. Same for effects: the mutations performed by one
+handler step form one mutation record. Granularity = per behavior branch,
+not per statement.
+
+Every record must cite file, function, and line-range evidence from this
+repository. A dependency you cannot resolve from the code you read must be
+recorded as "unresolved" rather than filled from protocol knowledge.
+
+OUTPUT HANDLING: return one JSON object with the four groups above. If a single
+response would risk truncation, write the four groups as four separate JSON
+documents named states.json, condition_slices.json, state_mutations.json, and
+single_steps.json, using the same schemas. Do not omit or merge fields.
+
+This is a SINGLE-PASS extraction task: do not re-verify or revise earlier
+records; no closure checking; no gap-filling passes. One read-through, one
+output.

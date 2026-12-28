@@ -1,0 +1,87 @@
+/*
+ * F5 — emqx session-expiry bypass (protocol-level working model)
+ *
+ * Source behavior:
+ *  - CONNECT enforces the configured session-expiry maximum.
+ *  - post_process_disconnect/3 calls maybe_update_expiry_interval/2, which
+ *    updates the connection's expiry_interval without checking the maximum.
+ *
+ * Protocol-level context: a client establishes a session with an allowed
+ * expiry, disconnects with an over-limit update, and reconnects with the
+ * session-present indicator. The security property forbids over-limit expiry.
+ */
+
+theory emqx_session_expiry_protocol_R1
+begin
+
+// h1 = allowed initial value; h2 = configured maximum; h24 = over-limit update.
+
+rule Connect_Allowed:
+    [ Fr(~cid), Fr(~s) ]
+  --[ ConnectRequest(~cid, 'h1'),
+      SessionExpirySet(~cid, ~s, 'h1') ]->
+    [ Connected(~cid, ~s), Session(~s, 'h1') ]
+
+rule Connect_Clamped:
+    [ Fr(~cid), Fr(~s) ]
+  --[ ConnectRequest(~cid, 'h24'),
+      SessionExpiryClamped(~cid, 'h2'),
+      SessionExpirySet(~cid, ~s, 'h2') ]->
+    [ Connected(~cid, ~s), Session(~s, 'h2') ]
+
+rule Connect_OverLimit_Rejected:
+    [ Fr(~cid) ]
+  --[ ConnectRequest(~cid, 'h24'), Rejected('over_limit') ]->
+    [ ]
+
+// post_process_disconnect -> maybe_update_expiry_interval: no maximum check.
+rule Disconnect_UpdateExpiry:
+    [ Connected(cid, s), Session(s, 'h1') ]
+  --[ Disconnect(cid),
+      SessionExpiryRequest(cid, 'h24'),
+      SessionExpirySet(cid, s, 'h24') ]->
+    [ Session(s, 'h24') ]
+
+rule Subscribe_Normal:
+    [ Connected(cid, s), Fr(~topic) ]
+  --[ Subscribe(cid, ~topic), AclCheck(cid, ~topic, 'sub') ]->
+    [ Connected(cid, s) ]
+
+rule Publish_Normal:
+    [ Connected(cid, s), Fr(~topic), Fr(~payload) ]
+  --[ Publish(cid, ~topic, ~payload), AclCheck(cid, ~topic, 'pub') ]->
+    [ Connected(cid, s) ]
+
+rule Ping:
+    [ Connected(cid, s) ]
+  --[ Ping(cid) ]->
+    [ Connected(cid, s) ]
+
+rule CleanDisconnect:
+    [ Connected(cid, s), Session(s, exp) ]
+  --[ CleanDisconnect(cid) ]->
+    [ Session(s, exp) ]
+
+rule Reconnect_SessionPresent:
+    [ Session(s, 'h24') ]
+  --[ Reconnect(s, 'session_present') ]->
+    [ Session(s, 'h24') ]
+
+lemma expiry_bounded:
+  "All cid s #i. SessionExpirySet(cid, s, 'h24') @ #i ==> F"
+
+lemma exists_over_limit_session_present:
+  exists-trace
+  "Ex cid s #i #j #k.
+    SessionExpirySet(cid, s, 'h1') @ #i
+    & SessionExpirySet(cid, s, 'h24') @ #j
+    & Reconnect(s, 'session_present') @ #k
+    & #i < #j & #j < #k"
+
+lemma exists_connect_clamped:
+  exists-trace
+  "Ex cid s #i.
+    SessionExpiryClamped(cid, 'h2') @ #i
+    & SessionExpirySet(cid, s, 'h2') @ #i"
+
+end

@@ -1,0 +1,5 @@
+Recover security-relevant semantics of this {protocol} implementation ({impl}). You may consult any code you need (cross-function dependencies, callbacks, error paths).
+
+Then describe the security-relevant semantics you find — states, checks, effects, orderings, anything you consider security-relevant. Output format is up to you.
+
+This is a SINGLE-PASS task: one read-through, one output; no re-verification or revision passes.
