@@ -16,7 +16,7 @@ All CSV headers are English. The tables contain aggregate or source-anchored eva
 
 ## E1 conventions
 
-`E1_28.csv` uses lowercase implementation keys. `E1_112.csv` uses the same keys. Category labels in `E1_112.csv` are `State`, `Message/Event`, `Guard`, and `Effect`.
+`E1_28.csv` uses lowercase implementation keys. `E1_112.csv` uses the same keys. Category labels in `E1_112.csv` are `State`, `Message/Event`, `Guard`, and `Effect`. The tables also preserve `revision_kind`, the G3 main-file/verdict accounting columns, and the G1 supplement flag used by the toolkit.
 
 G1 is filtered to 3,555/3,658 after excluding 236 explicitly protocol-irrelevant correct records; 147 untagged correct records are retained (G1 raw totals: 3,791/3,894). G2 is 3,665/3,764; G3 is 4,779/4,840. The total assessed denominator is 12,262.
 

@@ -24,30 +24,6 @@ Keep branch-level granularity: one compound condition record for the conjuncts o
 
 The Validator checks source existence, line bounds, symbol anchors, call sites, and snippet alignment. Rejections must be retained for audit. The Validator is exclusive to G3.
 
-## Stage sequence
-
-Execute the stages in order and do not skip the 11.5 gate:
-
-1. `00_run_config.json` — target, revision, language, analysis scope, and environment.
-2. `01_role_file_discovery.json` — role and handler file discovery.
-3. `02_state_inventory.json` — state facts and representation.
-4. `03_message_event_inventory.json` — message/event inventory.
-5. `04_condition_slices.json` — guards and security checks.
-6. `05_state_mutation_slices.json` — state effects and resource effects.
-7. `06_receive_driven_single_steps.json` — receive-driven steps.
-8. `07_send_single_steps.json` — send-driven steps.
-9. `08_internal_event_single_steps.json` — timer, callback, and internal-event steps.
-10. `09_error_abnormal_single_steps.json` — error, teardown, rollback, and abnormal steps.
-11. `10_single_step_coupling_closure.json` — receive/send, internal/send, and error/send links.
-12. `11_completeness_backtracking.json` — closure gaps and bounded backtracking.
-13. `11_5_candidate_validation.json` — candidate validation and the vulnerability-extraction gate.
-14. `12_vulnerability_paths.json` — vulnerability paths, only after the 11.5 gate permits.
-15. `13_tamarin_ir_contract.json` — structured IR and rule contracts.
-16. `14_index.json` — stage index and unresolved items.
-17. `VULNERABILITY_REPORT.md` — final report from the completed stages.
-
-If Stage 11 reports `ready_for_vulnerability_extraction=false`, execute the listed backtracking tasks and update the affected stage JSON files before continuing to Stages 12–14.
-
 ## Required semantic fields
 
 Use the stage schemas in `G3_stage_schemas.json`. In particular:
@@ -70,3 +46,68 @@ Use the stage schemas in `G3_stage_schemas.json`. In particular:
 ## Tamarin boundary
 
 Stage 13 produces IR rule contracts, not `.spthy` files. Analysts encode the concrete Tamarin theories from those contracts. The public artifact contains representative `.spthy` theories for F1–F11. A `proved` outcome is relative to the modeled, source-supported closure and its explicit assumptions; a runtime-confirmed counterexample is reported only after executable validation.
+
+Stage 00 — Configure the run
+- Set the target, revision, protocol, language, analysis scope, and environment.
+- Write `00_run_config.json` using the stage schema.
+
+Stage 01 — Discover roles and files
+- Identify handler files, entry points, callback surfaces, and supporting modules.
+- Write `01_role_file_discovery.json`.
+
+Stage 02 — Recover the state inventory
+- Recover represented variables, values, compound conditions, lifecycle roles, and definitions.
+- Write `02_state_inventory.json`.
+
+Stage 03 — Recover messages and events
+- Recover incoming, outgoing, internal, timer, and error events.
+- Write `03_message_event_inventory.json`.
+
+Stage 04 — Recover conditions and security checks
+- Split guards by execution branch and mark security gates and their properties.
+- Write `04_condition_slices.json`.
+
+Stage 05 — Recover state mutations and effects
+- Preserve target variable, old value, new value, ordering, rollback, and resource effects.
+- Write `05_state_mutation_slices.json`.
+
+Stage 06 — Recover receive-driven steps
+- Reconstruct receive-triggered steps, condition references, mutation references, and sends.
+- Write `06_receive_driven_single_steps.json`.
+
+Stage 07 — Recover send-driven steps
+- Reconstruct send-triggered steps and message construction.
+- Write `07_send_single_steps.json`.
+
+Stage 08 — Recover internal-event steps
+- Reconstruct timer, callback, queue, and internal-event steps.
+- Write `08_internal_event_single_steps.json`.
+
+Stage 09 — Recover error and abnormal steps
+- Reconstruct error, teardown, rollback, timeout, and residual-state behavior.
+- Write `09_error_abnormal_single_steps.json`.
+
+Stage 10 — Couple single steps
+- Link receive/send, internal/send, and error/send families; record orphan and injectable receives.
+- Write `10_single_step_coupling_closure.json`.
+
+Stage 11 — Audit closure gaps and backtrack
+- Identify canonical closure gaps, classify their status, and execute bounded source backtracking when required.
+- Write `11_completeness_backtracking.json`.
+
+Stage 11.5 — Validate candidates and gate extraction
+- Validate candidate records and set `ready_for_vulnerability_extraction`.
+- Write `11_5_candidate_validation.json`.
+- If the gate is false, execute the listed backtracking work and update the affected stage files before continuing.
+
+Stage 12 — Build vulnerability paths
+- Build candidate paths only when Stage 11.5 permits extraction.
+- Write `12_vulnerability_paths.json`.
+
+Stage 13 — Build the Tamarin IR and rule contracts
+- Encode `L_rho`, `K_rho`, `A_rho`, `R_rho`, and `Pi_rho` in structured rule contracts and lemma intents.
+- Write `13_tamarin_ir_contract.json`.
+
+Stage 14 — Index the result
+- Index all stage files, decisions, rejected records, and unresolved items.
+- Write `14_index.json` and the final report file.

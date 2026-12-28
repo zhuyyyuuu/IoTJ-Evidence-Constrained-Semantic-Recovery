@@ -1,0 +1,58 @@
+{
+  "stage": "single_step_coupling_closure",
+  "send_receive_pairs": [
+    {"pair_id": "PR-01", "client_send": "RX-01 CONNECT", "broker_receive": "handleConnect", "broker_send": "TX-01 CONNACK success / TX-02 deny", "notes": "auth ladder between"},
+    {"pair_id": "PR-02", "client_send": "RX-02 PUBLISH qos1", "broker_send": "TX-03 PUBACK", "notes": "code reflects ACL outcome"},
+    {"pair_id": "PR-03", "client_send": "RX-02 PUBLISH qos2", "broker_send": "TX-03 PUBREC", "notes": "then RX-07 PUBREL -> TX-07 PUBCOMP"},
+    {"pair_id": "PR-04", "client_send": "RX-03 SUBSCRIBE", "broker_send": "TX-05 SUBACK", "notes": "codes reflect subscribe ACL"},
+    {"pair_id": "PR-05", "client_send": "RX-04 UNSUBSCRIBE", "broker_send": "TX-06 UNSUBACK", "notes": ""},
+    {"pair_id": "PR-06", "client_send": "RX-09 PINGREQ", "broker_send": "TX-09 PINGRESP", "notes": ""},
+    {"pair_id": "PR-07", "client_send": "RX-10 DISCONNECT", "broker_send": "none (close)", "notes": "will cleared if Success"},
+    {"pair_id": "PR-08", "client_send": "RX-11 AUTH", "broker_send": "TX-10 AUTH/CONNACK/DISCONNECT", "notes": "extended auth loop"},
+    {"pair_id": "PR-09", "broker_send": "TX-04 PUBLISH qos1 to subscriber", "client_send": "RX-05 PUBACK from subscriber", "notes": "clears queued message"},
+    {"pair_id": "PR-10", "broker_send": "TX-04 PUBLISH qos2", "client_send": "RX-06 PUBREC", "broker_send": "TX-08 PUBREL", "client_send2": "RX-08 PUBCOMP", "notes": "full QoS2 receiver side"},
+    {"pair_id": "PR-11", "broker_send": "TX-12 DISCONNECT(SessionTakenOver)", "client": "old client removed", "notes": "will per old client state"},
+    {"pair_id": "PR-12", "bridge": "TX-14 CONNECT -> RX-12 CONNACK -> TX-14 SUBSCRIBE -> RX-13 SUBACK", "notes": "bridge lifecycle"}
+  ],
+  "receive_then_send_links": [
+    {"link_id": "LR-01", "from": "RX-02", "to": "TX-04", "condition": "write ACL success AND per-subscriber read ACL success (CD-10, CD-12)"},
+    {"link_id": "LR-02", "from": "RX-03", "to": "TX-05 + IN-14 (retained)", "condition": "subscribe ACL + retainHandling + read ACL per retained message"},
+    {"link_id": "LR-03", "from": "RX-07", "to": "TX-07", "condition": "unconditional PUBCOMP"},
+    {"link_id": "LR-04", "from": "RX-06", "to": "TX-08", "condition": "reason < 0x80"},
+    {"link_id": "LR-05", "from": "RX-01/RX-11/RX-25", "to": "TX-01", "condition": "auth success + register_will ACL for will activation"}
+  ],
+  "internal_to_send_links": [
+    {"link_id": "LI-01", "from": "IN-02 (will fire)", "to": "TX-04 (will publish)", "condition": "session inactive + write ACL (CD-17, CD-18)"},
+    {"link_id": "LI-02", "from": "IN-06 (resume)", "to": "TX-13 (redelivery)", "condition": "re-ACL success per message (CD-19)"},
+    {"link_id": "LI-03", "from": "IN-03 (session expiry)", "to": "will publish forceNow", "condition": "no active client"},
+    {"link_id": "LI-04", "from": "IN-01 (keepalive expiry)", "to": "client removal -> will", "condition": "abnormal disconnect"}
+  ],
+  "error_to_send_links": [
+    {"link_id": "LE-01", "from": "ER-01..ER-14 (ProtocolError family)", "to": "TX-11 (CONNACK/DISCONNECT reason)", "condition": "CD-30 auth-state/version matrix"},
+    {"link_id": "LE-02", "from": "ER-03 (ACL deny)", "to": "TX-03 with NotAuthorized", "condition": "qos>0"}
+  ],
+  "orphan_receives": [
+    {"orphan_id": "OR-01", "receive": "RX-17 PINGRESP to broker", "disposition": "no-op; recorded as ambiguous_events EV-20", "harm": "none"}
+  ],
+  "orphan_sends": [],
+  "adversary_injectable_receives": [
+    {"recv": "RX-01 CONNECT", "adversary": "network", "gated_by": "CD-04/05/06 + auth ladder"},
+    {"recv": "RX-02 PUBLISH", "adversary": "network", "gated_by": "CD-01 auth + CD-10 write ACL + CD-12 read ACL at delivery"},
+    {"recv": "RX-03 SUBSCRIBE", "adversary": "network", "gated_by": "CD-13 subscribe ACL + CD-14 wildcard gate"},
+    {"recv": "RX-04 UNSUBSCRIBE", "adversary": "network", "gated_by": "auth + self-scoped removal only"},
+    {"recv": "RX-07 PUBREL", "adversary": "network", "gated_by": "auth; no ACL (handshake only; no message payload effect)"},
+    {"recv": "RX-11 AUTH", "adversary": "network", "gated_by": "CD-22 method/reauth guards"},
+    {"recv": "RX-21 oversize", "adversary": "network", "gated_by": "CD-28"},
+    {"recv": "RX-22 HAProxy header", "adversary": "network (only meaningful on haproxy-enabled listener)", "gated_by": "listener config; CN trust only in HaProxyClientVerification modes"}
+  ],
+  "closure_gaps": [
+    {"gap_id": "CG-01", "gap_type": "security_event_without_check", "observed_in": "RX-04 handleUnsubscribe", "missing_entity": "no aclCheck(AclAccess::subscribe-equivalent) on unsubscribe", "why_it_matters": "seed missing_acl_check; effect scoped to sender's own subscription (removeSubscriber keyed by sender client_id) so cross-principal effect absent", "suggested_source_search": ["aclCheck", "onUnsubscribe"], "required_followup_stage": "11.5", "confidence": "high"},
+    {"gap_id": "CG-02", "gap_type": "security_check_after_effect", "observed_in": "RX-02 handlePublish", "missing_entity": "write ACL occurs after QoS2 id insert (MU-06) and alias map update (MU-18)", "why_it_matters": "ordering-sensitive bookkeeping before ACL; no message propagation possible on deny", "suggested_source_search": ["addIncomingQoS2MessageId", "setTopicAlias", "aclCheck"], "required_followup_stage": "11.5", "confidence": "high"},
+    {"gap_id": "CG-03", "gap_type": "security_order_unknown", "observed_in": "TX-01 continuation ordering", "missing_entity": "registerClientAndKickExistingOne and sendConnackSuccess execute before setAuthenticated(true)", "why_it_matters": "single-threaded call stack; no interleaving window in same thread; cross-thread effects guarded by superseded-client guard CD-03", "suggested_source_search": ["continuationOfAuthentication"], "required_followup_stage": "11.5", "confidence": "medium"},
+    {"gap_id": "CG-04", "gap_type": "missing_error_path", "observed_in": "RX-04 multi-topic UNSUBSCRIBE", "missing_entity": "no rollback of earlier topic removals when a later topic in the same packet is invalid", "why_it_matters": "partial self-scoped effect before error disconnect", "suggested_source_search": ["handleUnsubscribe loop"], "required_followup_stage": "09", "confidence": "medium"},
+    {"gap_id": "CG-05", "gap_type": "runtime_config_unknown", "observed_in": "RX-01 anonymous path", "missing_entity": "allow_anonymous / listener override / zero_byte_username_is_anonymous config dependence", "why_it_matters": "unauthenticated access requires explicit config", "suggested_source_search": ["allowAnonymous", "zeroByteUsernameIsAnonymous"], "required_followup_stage": "11.5", "confidence": "high"},
+    {"gap_id": "CG-06", "gap_type": "candidate_may_be_mitigated", "observed_in": "IN-15 config reload", "missing_entity": "permission change vs queued messages", "why_it_matters": "retroactive enforcement exists at delivery (CD-12) and redelivery (CD-19)", "suggested_source_search": ["sendAllPendingQosData aclCheck"], "required_followup_stage": "11.5", "confidence": "high"}
+  ],
+  "ready_for_next_stage": true,
+  "unresolved_items": []
+}

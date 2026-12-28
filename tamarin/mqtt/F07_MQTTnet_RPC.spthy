@@ -18,9 +18,9 @@ rule Client_Connect:
   --[ ClientConnected(~cid) ]->
     [ Online(~cid) ]
 
-rule Attacker_Connect:
+rule Adversary_Connect:
     [ ]
-  --[ AttackerConnected('adversary') ]->
+  --[ AdversaryConnected('adversary') ]->
     [ Online('adversary') ]
 
 rule Server_Connect:
@@ -40,7 +40,7 @@ rule RPC_Request:
     [ Online(vid), Subscription(vid, ~rt), Waiting(vid, ~x, ~rt, ~corr),
       !RequestPublished(vid, ~x, ~reqt, ~rt, ~corr) ]
 
-rule Attacker_Response:
+rule Adversary_Response:
     [ Online('adversary'), Waiting(vid, x, rt, corr),
       !RequestPublished(vid, x, reqt, rt, corr) ]
   --[ ResponseAccepted(vid, x, 'adversary') ]->

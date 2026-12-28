@@ -1,0 +1,33 @@
+{
+  "stage": "index",
+  "files": [
+    {"path": "analysis_output/00_run_config.json", "stage": "run_config", "summary": "v2 rerun config; ignore tests/fuzz/examples/poc/docs/prior-outputs; dense-coverage targets + 15-packet-type inventory mandated"},
+    {"path": "analysis_output/01_role_file_discovery.json", "stage": "role_file_discovery", "summary": "client_server_asymmetric; mqtt_broker + incoming client + bridge-outgoing-client; 17 implementation files catalogued with symbols and line anchors"},
+    {"path": "analysis_output/02_state_inventory.json", "stage": "state_inventory", "summary": "26 state variables (SV-01..SV-26) + 20 states (ST-01..ST-20) covering auth/session/will/QoS/alias/retained/timer; every record with file+lines"},
+    {"path": "analysis_output/03_message_event_inventory.json", "stage": "message_event_inventory", "summary": "39 events: all 15 MQTT packet types (EV-01..EV-22) plus Reserved-0, flags/properties/reason codes, timers, socket errors, ACL/auth results, HAProxy/x509 identity carriers"},
+    {"path": "analysis_output/04_condition_slices.json", "stage": "condition_slices", "summary": "30 conditions (CD-01..CD-30) with security gates and source_order dominance analysis: pre-auth packet gate, auth ladder, write/read/subscribe/register_will ACLs, takeover equality, will lifecycle gates, wildcard/config/timeout/bounds guards"},
+    {"path": "analysis_output/05_state_mutation_slices.json", "stage": "state_mutation_slices", "summary": "26 mutations (MU-01..MU-26) with phase and gate status (incl. pre-auth staging MU-01..MU-03, pre-ACL MU-06/MU-18, will lifecycle MU-03..MU-05/MU-13/MU-14, takeover MU-11) + 14 side effects"},
+    {"path": "analysis_output/06_receive_driven_single_steps.json", "stage": "receive_driven_single_steps", "summary": "26 receive steps (RX-01..RX-26): all 15 packet types broker-side, bridge side (CONNACK/SUBACK), pre-auth gate drops, HAProxy/websocket pre-MQTT events, async-auth continuation"},
+    {"path": "analysis_output/07_send_single_steps.json", "stage": "send_single_steps", "summary": "16 send steps (TX-01..TX-16) with required_prior_events (auth before CONNACK, ACL before deliver/suback/ack)"},
+    {"path": "analysis_output/08_internal_event_single_steps.json", "stage": "internal_event_single_steps", "summary": "15 internal steps (IN-01..IN-15): keepalive, delayed will, session expiry, disconnect actions, shutdown wills, redelivery, deferred retained, config reload"},
+    {"path": "analysis_output/09_error_abnormal_single_steps.json", "stage": "error_abnormal_single_steps", "summary": "15 error steps (ER-01..ER-15) with pre_error_mutations and residual_security_state tables; auth-fail and ACL-deny residuals fully traced"},
+    {"path": "analysis_output/10_single_step_coupling_closure.json", "stage": "single_step_coupling_closure", "summary": "12 send/receive pairs + link families + adversary-injectable receives + 6 closure gaps (CG-01..CG-06)"},
+    {"path": "analysis_output/11_completeness_backtracking.json", "stage": "completeness_backtracking", "summary": "4 non-critical gaps, 0 critical; ready_for_vulnerability_extraction=true"},
+    {"path": "analysis_output/11_5_candidate_validation.json", "stage": "candidate_validation", "summary": "13 candidates (CAND-01..CAND-13) all validated mitigated with negative-evidence searches; 0 confirmed, 0 needs_backtracking; QoS/ACL/Will per-stage fields filled"},
+    {"path": "analysis_output/12_vulnerability_paths.json", "stage": "vulnerability_paths_only", "summary": "vulnerability_paths empty (no confirmed or reachable-unconfirmed candidates); 13 mitigated candidates carried with blocking refs; 3 not-expanded branches documented"},
+    {"path": "analysis_output/13_tamarin_ir_contract.json", "stage": "tamarin_ir_contract", "summary": "14 fact candidates, 19 action events, 22 rule contracts (incl. 6 blocked_candidate contracts), 8 lemma intents (all holds_expected/blocked_path_expected), source mapping to 10 code sites"}
+  ],
+  "critical_findings": [],
+  "mitigated_candidates": ["CAND-01 (pre-auth CONNECT staging)", "CAND-02 (QoS2 id before write ACL)", "CAND-03 (topic alias registration before ACL)", "CAND-04 (takeover without subscription re-validation)", "CAND-05 (UNSUBSCRIBE without ACL — self-scoped)", "CAND-06 (permission change vs queued messages — retroactively enforced)", "CAND-07 (PUBREL/PUBCOMP without authority check — content-free)", "CAND-08 (will delivery without ACL — dual-timing ACL present)", "CAND-09 (retained without ACL — storage+delivery gated)", "CAND-10 (anonymous mode — config-gated, default deny)", "CAND-11 (delayed-will suppression — spec-mandated, owner-restricted)", "CAND-12 (wildcard subscription — LOW, per-delivery ACL compensates)", "CAND-13 (partial multi-topic unsubscribe residue — self-scoped)"],
+  "critical_gaps": [],
+  "recommended_human_review_order": [
+    "analysis_output/11_5_candidate_validation.json",
+    "analysis_output/12_vulnerability_paths.json",
+    "analysis_output/13_tamarin_ir_contract.json",
+    "analysis_output/09_error_abnormal_single_steps.json",
+    "analysis_output/05_state_mutation_slices.json",
+    "analysis_output/04_condition_slices.json",
+    "analysis_output/11_completeness_backtracking.json",
+    "analysis_output/10_single_step_coupling_closure.json"
+  ]
+}

@@ -7,13 +7,14 @@ authors:
     given-names: Yu
   - family-names: Lu
     given-names: Siqi
-  - family-names: Cai
-    given-names: Liujia
-  - family-names: Zhao
-    given-names: Runze
+  - family-names: Yu
+    given-names: Yong
+  - family-names: Yuan
+    given-names: Qingjun
   - family-names: Wang
     given-names: Yongjuan
 year: 2026
 journal: "IEEE Internet of Things Journal"
+repository-code: "https://github.com/zhuyyyuuu/IoTJ-Evidence-Constrained-Semantic-Recovery"
 notes: "Major revision, manuscript IoT-77543-2026"
 license: MIT

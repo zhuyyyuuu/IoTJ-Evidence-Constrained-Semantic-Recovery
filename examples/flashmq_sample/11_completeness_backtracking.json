@@ -1,0 +1,16 @@
+{
+  "stage": "completeness_backtracking",
+  "summary": {"total_gaps": 4, "critical_gaps": 0, "noncritical_gaps": 4, "evidence_quality": "high"},
+  "gaps": [
+    {"gap_id": "G-01", "gap_type": "security_event_without_check", "observed_in": "mqttpacket.cpp:1881-1960 handleUnsubscribe", "missing_entity": "ACL check on unsubscribe", "why_it_matters": "MQTT spec defines no unsubscribe ACL; FlashMQ removes only the sender's own subscription entry (subscriptionstore.cpp:97-127 keyed by sender client_id); no cross-principal effect found; plugin gets onUnsubscribe notification (plugin.cpp:275-305)", "suggested_source_search": ["aclCheck", "AclAccess", "removeSubscriber", "onUnsubscribe"], "required_followup_stage": "11.5", "severity": "minor", "confidence": "high"},
+    {"gap_id": "G-02", "gap_type": "security_order_unknown", "observed_in": "mqttpacket.cpp:2204-2208 / 2040-2047", "missing_entity": "ordering of QoS2 id insert and alias registration relative to write ACL", "why_it_matters": "both mutations precede ACL; analysis must verify no dangerous effect reachable on deny (checked: propagation gated at 2227-2263)", "suggested_source_search": ["addIncomingQoS2MessageId", "setTopicAlias", "aclCheck(publishData"], "required_followup_stage": "11.5", "severity": "major", "confidence": "high"},
+    {"gap_id": "G-03", "gap_type": "error_path_missing", "observed_in": "mqttpacket.cpp:1925-1955", "missing_entity": "rollback of per-topic removals on mid-packet error in UNSUBSCRIBE", "why_it_matters": "partial application before disconnect; self-scoped only", "suggested_source_search": ["handleUnsubscribe"], "required_followup_stage": "09", "severity": "minor", "confidence": "medium"},
+    {"gap_id": "G-04", "gap_type": "runtime_config_unknown", "observed_in": "mqttpacket.cpp:1278-1292", "missing_entity": "anonymous-mode config dependence of unauthenticated access", "why_it_matters": "config-gated path; not a code defect", "suggested_source_search": ["allow_anonymous", "allow_anonymous_override", "zero_byte_username_is_anonymous"], "required_followup_stage": "11.5", "severity": "minor", "confidence": "high"}
+  ],
+  "backtracking_tasks": [
+    {"task_id": "BT-01", "target_stage": "11.5", "target_files": ["mqttpacket.cpp", "subscriptionstore.cpp", "plugin.cpp"], "search_terms": ["removeSubscriber", "aclCheck", "onUnsubscribe"], "expected_output_patch": "append_receive_steps", "reason": "adjudicate unsubscribe-without-ACL seed with ownership scoping evidence (done within 11.5 in this run)"}
+  ],
+  "ready_for_vulnerability_extraction": "true",
+  "ready_for_next_stage": "true",
+  "unresolved_items": ["reserved-prefix client_id feature does not exist in this implementation (source-supported absence; containsDangerousCharacters is the only clientid content check)"]
+}

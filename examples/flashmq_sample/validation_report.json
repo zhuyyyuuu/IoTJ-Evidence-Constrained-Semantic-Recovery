@@ -1,0 +1,1041 @@
+{
+  "status": "WARN",
+  "structural_status": "PASS",
+  "groups": {
+    "states": {
+      "total": 20,
+      "fully_valid": 3,
+      "citation_invalid": 17,
+      "no_evidence": 0,
+      "reasons": {
+        "snippet_mismatch": 17
+      },
+      "structural": {
+        "valid": 20,
+        "invalid": 0,
+        "no_evidence": 0
+      },
+      "snippet": {
+        "checked": 20,
+        "exact": 3,
+        "mismatch": 17,
+        "not_checked": 0
+      }
+    },
+    "condition_slices": {
+      "total": 30,
+      "fully_valid": 0,
+      "citation_invalid": 30,
+      "no_evidence": 0,
+      "reasons": {
+        "snippet_mismatch": 30
+      },
+      "structural": {
+        "valid": 30,
+        "invalid": 0,
+        "no_evidence": 0
+      },
+      "snippet": {
+        "checked": 30,
+        "exact": 0,
+        "mismatch": 30,
+        "not_checked": 0
+      }
+    },
+    "state_mutations": {
+      "total": 26,
+      "fully_valid": 3,
+      "citation_invalid": 23,
+      "no_evidence": 0,
+      "reasons": {
+        "snippet_mismatch": 23
+      },
+      "structural": {
+        "valid": 26,
+        "invalid": 0,
+        "no_evidence": 0
+      },
+      "snippet": {
+        "checked": 26,
+        "exact": 3,
+        "mismatch": 23,
+        "not_checked": 0
+      }
+    },
+    "single_steps": {
+      "total": 72,
+      "fully_valid": 25,
+      "citation_invalid": 47,
+      "no_evidence": 0,
+      "reasons": {
+        "snippet_mismatch": 47
+      },
+      "structural": {
+        "valid": 72,
+        "invalid": 0,
+        "no_evidence": 0
+      },
+      "snippet": {
+        "checked": 49,
+        "exact": 2,
+        "mismatch": 47,
+        "not_checked": 23
+      }
+    }
+  },
+  "totals": {
+    "total": 148,
+    "fully_valid": 31,
+    "citation_invalid": 117,
+    "no_evidence": 0,
+    "valid_rate_percent": 20.95,
+    "structural_valid": 148,
+    "structural_invalid": 0,
+    "structural_no_evidence": 0,
+    "structural_valid_rate_percent": 100.0,
+    "snippet_checked": 125,
+    "snippet_exact": 8,
+    "snippet_mismatch": 117,
+    "snippet_not_checked": 23,
+    "snippet_exact_rate_percent": 6.4
+  },
+  "failures": [
+    {
+      "group": "states",
+      "record_id": "ST-01",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-03",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-04",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-05",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-06",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-07",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-09",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-10",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-11",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-12",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-13",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-14",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-15",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-16",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-17",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-19",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "states",
+      "record_id": "ST-20",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-01",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-02",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-03",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-04",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-05",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-06",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-07",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-08",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-09",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-10",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-11",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-12",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-13",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-14",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-15",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-16",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-17",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-18",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-19",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-20",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-21",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-22",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-23",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-24",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-25",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-26",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-27",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-28",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-29",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "condition_slices",
+      "record_id": "CD-30",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-02",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-03",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-05",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-06",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-07",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-08",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-09",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-10",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-11",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-13",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-14",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-15",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-16",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-17",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-18",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-19",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-20",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-21",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-22",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-23",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-24",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-25",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "state_mutations",
+      "record_id": "MU-26",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-01",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-02",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-03",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-04",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-06",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-07",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-08",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-10",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-11",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-12",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-13",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-14",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-15",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-16",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-17",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-18",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-19",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-20",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-21",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-22",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-23",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-24",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-25",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "RX-26",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-01",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-02",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-03",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-04",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-05",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-10",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-11",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "TX-13",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-01",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-02",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-03",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-04",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-07",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-10",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-13",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "IN-15",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "ER-01",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "ER-02",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "ER-03",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "ER-07",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "ER-09",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "ER-10",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    },
+    {
+      "group": "single_steps",
+      "record_id": "ER-12",
+      "verdict": "citation_invalid",
+      "reason": "snippet_mismatch",
+      "structural_verdict": "structural_valid",
+      "snippet_match": false
+    }
+  ],
+  "structural_failures": []
+}

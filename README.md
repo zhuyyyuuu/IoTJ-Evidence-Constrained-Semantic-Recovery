@@ -1,10 +1,14 @@
 # From Code to Formal Security Analysis: Evidence-Constrained LLM-Assisted Semantic Recovery for IoT Protocol Implementations
 
+**Authors:** Yu Zhu, Siqi Lu, Yong Yu, Qingjun Yuan, and Yongjuan Wang
+
+**Repository:** <https://github.com/zhuyyyuuu/IoTJ-Evidence-Constrained-Semantic-Recovery>
+
 ![Framework Overview](docs/framework_overview.png)
 
 This is the public reproduction artifact for the IEEE Internet of Things Journal manuscript **IoT-77543-2026** (Major Revision), *From Code to Formal Security Analysis: Evidence-Constrained LLM-Assisted Semantic Recovery for IoT Protocol Implementations*.
 
-The artifact contains cleaned prompts and JSON Schemas, the E1 three-arm tables, the 28-implementation revision manifest, the frozen 14-scope comparative evaluation data, reproducible statistics and plotting scripts, representative Tamarin theories for F1–F11, and cleaned representative runtime tests. It does not redistribute third-party source code or raw execution logs.
+The artifact contains cleaned prompts and JSON Schemas, the E1 three-arm tables, the 28-implementation revision manifest, the frozen 14-scope comparative evaluation data, reproducible statistics and plotting scripts, representative Tamarin theories for F1–F11, cleaned representative runtime tests, and the deterministic ESR toolkit with its MCP server and CLI. It does not redistribute third-party source code or raw execution logs.
 
 ## At a glance
 
@@ -16,6 +20,7 @@ The artifact contains cleaned prompts and JSON Schemas, the E1 three-arm tables,
 - **Layer 2**: on `88.7` matched coarse edges (three-run mean), Ours has `92.3` branch records, `118.3` guards, `34.7` security checks and `128.3` state effects; ProtocolGPT has `81.7` branch records and `0.0 / 0.0 / 0.0` for the three branch-level metadata counts.
 - **Behavioral checkpoints**: 7 scenarios, **69** checkpoints: `40 Both`, `22 Ours`, `4 Base.`, `3 None`.
 - **Findings**: **11 implementation-level findings (F1–F11)** across **18 affected instances** (8 single-implementation instances plus F2×6, F3×2, F5×2); each is backed by a falsified Tamarin property and runtime reproduction. A public-record audit was checked through **December 23, 2026**. **9** configuration/default observations are summarized separately and are not counted among the 11 findings.
+- **Toolkit**: deterministic MCP server and CLI for E1 metrics, source scanning, citation validation, stage-gate checks, IR summaries, and representative Tamarin verification; no LLM calls or credentials are used by the server.
 
 ## Repository layout
 
@@ -24,10 +29,12 @@ The artifact contains cleaned prompts and JSON Schemas, the E1 three-arm tables,
 ├── README.md
 ├── LICENSE
 ├── CITATION.cff
+├── pyproject.toml
 ├── requirements.txt
 ├── docs/
 │   ├── framework_overview.png
-│   └── e1_validation_rates.png
+│   ├── e1_validation_rates.png
+│   └── mcp.md
 ├── manifest/
 │   ├── implementations_28.csv
 │   ├── upstream_repositories.csv
@@ -61,6 +68,16 @@ The artifact contains cleaned prompts and JSON Schemas, the E1 three-arm tables,
 │   ├── compute_e1_stats.py
 │   ├── verify_frozen_reference.py
 │   └── plot_e1_rates.py
+├── src/
+│   └── esr_mcp/
+│       ├── __init__.py
+│       ├── core.py
+│       ├── server.py
+│       └── cli.py
+├── examples/
+│   └── flashmq_sample/
+├── tests/
+│   └── test_mcp_core.py
 ├── tamarin/
 │   ├── README.md
 │   ├── check_all.sh
@@ -129,6 +146,20 @@ MQTT_URL=mqtt://localhost:1883 node F02_will_acl_bypass.cjs
 ```
 
 See `validation_tests/README.md` for target configurations, preconditions, runtime oracles $\mathcal{O}_\lambda$, and expected observations.
+
+### 6. Use the ESR MCP server and CLI
+
+The previously developed ESR toolkit is included at `src/esr_mcp/`. It provides deterministic operations and a stdio MCP server; it does not call an LLM or read credentials.
+
+```bash
+python -m pip install -e .
+python -m pytest tests
+esr-cli check-e1
+esr-cli check-gate examples/flashmq_sample
+esr-mcp
+```
+
+Set `ESR_ARTIFACT_ROOT` when the server starts outside the repository root. See `docs/mcp.md` for the tool, prompt, and resource list, and for a client configuration example.
 
 ## E1 recovery results
 
@@ -227,7 +258,7 @@ The manifest in `manifest/implementations_28.csv` uses the 28 fixed revisions fr
 - **G2 Schema**: a single-pass task constrained to four semantic record groups; no Scanner, Slicer, Validator, or Coupler.
 - **G3 Ours**: a staged pipeline with Scanner, Slicer, Validator, Coupler, closure check, and targeted backtracking; it emits structured IR rule contracts, not `.spthy` files.
 
-The schemas cover semantic records, shared source evidence, and IR rule contracts with `L_rho`, `K_rho`, `A_rho`, `R_rho`, `Pi_rho`, and lemma intents. The original G3 prompt is represented by a cleaned English template plus the stage schemas and runbook.
+The schemas cover semantic records, shared source evidence, and IR rule contracts with `L_rho`, `K_rho`, `A_rho`, `R_rho`, `Pi_rho`, and lemma intents. The G3 prompt is represented by a cleaned English template with Stage 00–14 sections, plus the stage schemas and runbook. The included MCP server exposes these prompts and schemas as server prompts and resources.
 
 ## Data and release hygiene
 
@@ -242,7 +273,7 @@ The schemas cover semantic records, shared source evidence, and IR rule contract
 ```bibtex
 @article{zhu2026fromcode,
   title   = {From Code to Formal Security Analysis: Evidence-Constrained LLM-Assisted Semantic Recovery for IoT Protocol Implementations},
-  author  = {Zhu, Yu and Lu, Siqi and Cai, Liujia and Zhao, Runze and Wang, Yongjuan},
+  author  = {Zhu, Yu and Lu, Siqi and Yu, Yong and Yuan, Qingjun and Wang, Yongjuan},
   journal = {IEEE Internet of Things Journal},
   year    = {2026},
   note    = {Major revision, manuscript IoT-77543-2026}
