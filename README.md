@@ -19,80 +19,8 @@ The artifact contains cleaned prompts and JSON Schemas, the E1 three-arm tables,
 - **Frozen 14-scope comparative evaluation**: 14 protocol scopes, **114 frozen transition rows**; three-run mean Transition P/R/F1: Ours `0.912 / 0.667 / 0.769` vs. ProtocolGPT `0.912 / 0.646 / 0.756`; mean missed-by-both `25.3`.
 - **Layer 2**: on `88.7` matched coarse edges (three-run mean), Ours has `92.3` branch records, `118.3` guards, `34.7` security checks and `128.3` state effects; ProtocolGPT has `81.7` branch records and `0.0 / 0.0 / 0.0` for the three branch-level metadata counts.
 - **Behavioral checkpoints**: 7 scenarios, **69** checkpoints: `40 Both`, `22 Ours`, `4 Base.`, `3 None`.
-- **Findings**: **11 implementation-level findings (F1–F11)** across **18 affected instances** (8 single-implementation instances plus F2×6, F3×2, F5×2); each is backed by a falsified Tamarin property and runtime reproduction. A public-record audit was checked through **December 23, 2026**. **9** configuration/default observations are summarized separately and are not counted among the 11 findings.
+- **Findings**: **11 implementation-level findings (F1–F11)** across **16 distinct implementations** and **18 finding–implementation pairs** (8 single-implementation findings plus F2×6, F3×2, and F5×2); each is backed by a falsified Tamarin property and runtime reproduction. A public-record audit was checked through **December 23, 2026**. **9** configuration/default observations are summarized separately and are not counted among the 11 findings.
 - **Toolkit**: deterministic MCP server and CLI for E1 metrics, source scanning, citation validation, stage-gate checks, IR summaries, and representative Tamarin verification; no LLM calls or credentials are used by the server.
-
-## Repository layout
-
-```text
-.
-├── README.md
-├── LICENSE
-├── CITATION.cff
-├── pyproject.toml
-├── requirements.txt
-├── docs/
-│   ├── framework_overview.png
-│   ├── e1_validation_rates.png
-│   └── mcp.md
-├── manifest/
-│   ├── implementations_28.csv
-│   ├── upstream_repositories.csv
-│   └── README.md
-├── prompts_and_schemas/
-│   ├── README.md
-│   ├── G1_direct_prompt.txt
-│   ├── G2_schema_prompt.txt
-│   ├── G3_ours_prompt.md
-│   ├── G3_runbook.md
-│   ├── G3_stage_schemas.json
-│   ├── G3_stage_schemas.md
-│   ├── semantic_record.schema.json
-│   ├── shared_evidence.schema.json
-│   └── ir_rule_contract.schema.json
-├── data/
-│   ├── README.md
-│   ├── E1_28.csv
-│   ├── E1_112.csv
-│   ├── e1_validation_counts.json
-│   ├── closure_gap_audit_28.csv
-│   ├── behavior_checkpoints_69.csv
-│   └── comparative_eval/
-│       ├── README.md
-│       ├── reference_14_frozen.csv
-│       ├── reference_14_frozen.sha256
-│       ├── 14_scope_summary_primary_frozen14.csv
-│       └── mean_layer2_frozen14_fixed.csv
-├── scripts/
-│   ├── README.md
-│   ├── compute_e1_stats.py
-│   ├── verify_frozen_reference.py
-│   └── plot_e1_rates.py
-├── src/
-│   └── esr_mcp/
-│       ├── __init__.py
-│       ├── core.py
-│       ├── server.py
-│       └── cli.py
-├── examples/
-│   └── flashmq_sample/
-├── tests/
-│   └── test_mcp_core.py
-├── tamarin/
-│   ├── README.md
-│   ├── check_all.sh
-│   ├── mqtt/
-│   ├── coap/
-│   └── dds/
-├── validation_tests/
-│   ├── README.md
-│   ├── package.json
-│   ├── F02_will_acl_bypass.cjs
-│   ├── F04_clientid_session_takeover.cjs
-│   ├── F07_rpc_response_injection.cjs
-│   └── F08_denied_subscribe.cjs
-└── RELEASE_MANIFEST.csv
-```
 
 ## Reproduction
 
@@ -118,7 +46,9 @@ python scripts/plot_e1_rates.py
 python scripts/verify_frozen_reference.py
 ```
 
-The frozen reference CSV preserves all 114 transition rows and their source anchors; its SHA-256 digest is recorded in `data/comparative_eval/reference_14_frozen.sha256`.
+The frozen reference CSV preserves all 114 transition rows and their source anchors. Its SHA-256 digest is recorded in `data/comparative_eval/reference_14_frozen.sha256`:
+
+`5584dbe3616f2120aa4f0f424f95e6c0a0e9581b097547a52970df31579ec8ff`
 
 ### 3. Check the comparative tables
 
@@ -178,7 +108,7 @@ Additional mechanism and consistency facts:
 - G3 outperforms G2 on **22/28** implementations; median paired gain is **+42.0 records / +28.3%**.
 - The G3 Validator rejected **194** candidate records; retaining them would reduce the reported yield to **94.9%**.
 - Closure-guided backtracking added **433** valid records (**9.1%** of G3 valid yield).
-- Pilot **judging-pass consistency** is **130/133** (97.7%). This is not dual-human inter-rater agreement.
+- The pilot **judging-pass consistency** is **130/133** (97.7%); the three disputed cases were inspected by two authors and classified as invalid. This is a judging-pass consistency check, not dual-human inter-rater agreement.
 
 ## ProtocolGPT comparison and Layer 2
 
@@ -246,7 +176,7 @@ The 11 implementation-level findings are:
 | F10 | comqtt | Pre-resolution topic-alias ACL bypass |
 | F11 | CycloneDDS | GUID-locator binding ignores locator update |
 
-F2 spans six brokers, F3 spans two CoAP implementations, and F5 spans two MQTT 5.0 brokers, giving **18 affected instances** in total. Nine configuration/default observations are summarized in Appendix C and are not counted in the 11 findings. Public advisories, repository records, and prior studies were checked through **December 23, 2026**.
+F2 spans six brokers, F3 spans two CoAP implementations, and F5 spans two MQTT 5.0 brokers. The 11 findings span **16 distinct implementations** and **18 finding–implementation pairs**: eight findings affect one implementation each, while the three multi-implementation findings account for ten pairs. Nine configuration/default observations are summarized in Appendix C and are not counted in the 11 findings. Public advisories, repository records, and prior studies were checked through **December 23, 2026**.
 
 ## 28 implementations
 
